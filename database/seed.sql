@@ -2,7 +2,7 @@
 
 -- 1. Default Admin
 INSERT INTO `admins` (`id`, `username`, `password_hash`, `email`, `role`, `status`) VALUES
-(1, 'admin', '$2y$10$zN8n0cOEIHP50Q9jVC6ybO3txoMnlCGpeXGMxDAvyUHh1wyVMXwm6', 'admin@webfalx.com', 'Super Admin', 'active')
+(1, 'admin', '$2y$10$zN8n0cOEIHP50Q9jVC6ybO3txoMnlCGpeXGMxDAvyUHh1wyVMXwm6', 'business@webfalx.com', 'Super Admin', 'active')
 ON DUPLICATE KEY UPDATE `username`=VALUES(`username`);
 
 -- 2. Global Configurations
@@ -11,14 +11,14 @@ INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`, `d
 ('site_title', 'WebFalx | Premium Digital Marketing & Web Development Agency', 'seo', 'Page SEO Title tag'),
 ('site_description', 'WebFalx is a premium international Digital Marketing & Web Development Agency. We build high-conversion websites and custom digital solutions that scale your business.', 'seo', 'Page SEO Description tag'),
 ('site_keywords', 'digital marketing, web development, custom software, SEO, conversion rate optimization, premium agency', 'seo', 'Page SEO Keywords'),
-('contact_phone', '6266273414', 'contact', 'Agency contact phone'),
-('contact_email', 'hello@webfalx.com', 'contact', 'Agency contact email'),
-('contact_address', 'Pasadena, California, USA', 'contact', 'Agency physical address'),
-('social_linkedin', 'https://linkedin.com/company/webfalx', 'social', 'LinkedIn profile URL'),
+('contact_phone', '+91 6266273414', 'contact', 'Agency contact phone'),
+('contact_email', 'business@webfalx.com', 'contact', 'Agency contact email'),
+('contact_address', '', 'contact', 'Agency physical address'),
+('social_linkedin', 'https://www.linkedin.com/company/webfalx/', 'social', 'LinkedIn profile URL'),
 ('social_twitter', 'https://twitter.com/webfalx', 'social', 'Twitter/X profile URL'),
-('social_instagram', 'https://instagram.com/webfalx', 'social', 'Instagram profile URL'),
+('social_instagram', 'https://www.instagram.com/webfalx/', 'social', 'Instagram profile URL'),
 ('google_analytics_id', 'G-XXXXXXXXXX', 'integrations', 'Google Analytics ID'),
-('schema_organization_json', '{"@context":"https://schema.org","@type":"Organization","name":"WebFalx","url":"https://webfalx.com","logo":"https://webfalx.com/assets/images/logo.png","contactPoint":{"@type":"ContactPoint","telephone":"+1-626-627-3414","contactType":"customer service"}}', 'seo', 'Organization schema markup in JSON-LD'),
+('schema_organization_json', '{"@context":"https://schema.org","@type":"Organization","name":"WebFalx","url":"https://webfalx.com","logo":"https://webfalx.com/assets/images/logo.png","contactPoint":{"@type":"ContactPoint","telephone":"+91-6266273414","contactType":"customer service"}}', 'seo', 'Organization schema markup in JSON-LD'),
 ('hero_typing_terms', 'Local Businesses,Startups,Clinics & Doctors,E-commerce Brands,Corporate Brands', 'homepage', 'Comma-separated terms for the hero typing animation'),
 
 -- Static numbers for dynamic statistics counters
@@ -37,16 +37,16 @@ INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`, `d
 ('smtp_user', 'smtp_username_placeholder', 'email', 'SMTP Server Username'),
 ('smtp_pass', 'smtp_password_placeholder', 'email', 'SMTP Server Password'),
 ('sender_name', 'WebFalx Engineering', 'email', 'Sender Display Name'),
-('sender_email', 'noreply@webfalx.com', 'email', 'Sender Display Email'),
-('notification_email', 'admin@webfalx.com', 'email', 'Lead Notification recipient email'),
+('sender_email', 'business@webfalx.com', 'email', 'Sender Display Email'),
+('notification_email', 'business@webfalx.com', 'email', 'Lead Notification recipient email'),
 ('auto_reply_subject', 'WebFalx Lead Received - WF-{id}', 'email', 'Confirmation auto response subject'),
 ('auto_reply_template', 'Hello {name},\n\nThank you for reaching out to WebFalx. A senior technical engineer has received your project details (Lead ID: {id}) and will review your specifications.\n\nWe will follow up with you within 2 hours to coordinate a free estimate.\n\nBest regards,\nWebFalx Team', 'email', 'Confirmation auto response template'),
 
 -- WhatsApp and Call Integration configuration
-('whatsapp_number', '16266273414', 'contact', 'WhatsApp integration phone number'),
+('whatsapp_number', '916266273414', 'contact', 'WhatsApp integration phone number'),
 ('whatsapp_prefilled_msg', 'Hello WebFalx! I would like to review a custom web project scope.', 'contact', 'Default pre-filled WhatsApp click message'),
 ('google_map_embed_url', 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3301.2407221448834!2d-118.14669868478191!3d34.14778438058204!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80c2c36dec46002f%3A0xc3f8e5f27c3bcbe0!2sPasadena%2C%20CA!5e0!3m2!1sen!2sus!4v1627000000000!5m2!1sen!2sus', 'contact', 'Google maps iframe embed URL'),
-('google_map_enabled', '1', 'contact', 'Enable or disable public Google Maps displays'),
+('google_map_enabled', '0', 'contact', 'Enable or disable public Google Maps displays'),
 
 -- Theme Customization settings coordinates
 ('theme_color_primary', '#2563eb', 'theme', 'Primary color (HEX format)'),
@@ -83,7 +83,7 @@ ON DUPLICATE KEY UPDATE `title`=VALUES(`title`), `subtitle`=VALUES(`subtitle`), 
 -- 4. Homepage Section Layout Control
 INSERT INTO `homepage_sections` (`section_key`, `section_name`, `display_order`, `is_active`) VALUES
 ('hero', 'Hero Section', 10, 1),
-('trust_bar', 'Client Logos Trust Bar', 20, 1),
+('trust_bar', 'Client Logos Trust Bar', 20, 0),
 ('why_choose', 'Why Choose WebFalx', 30, 1),
 ('services', 'Services Preview', 40, 1),
 ('process', 'Our Process Timeline', 50, 1),
@@ -107,39 +107,39 @@ ON DUPLICATE KEY UPDATE `logo_url`=VALUES(`logo_url`), `is_active`=VALUES(`is_ac
 
 -- 6. Service Categories
 INSERT INTO `service_categories` (`id`, `name`, `slug`, `icon_svg`, `image_url`, `display_order`, `is_active`) VALUES
-(1, 'Web Development', 'web-development', 'code', 'https://images.unsplash.com/photo-1547082299-de196ea013d6?q=80&w=600', 10, 1),
-(2, 'E-commerce Solutions', 'ecommerce', 'shopping-cart', 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600', 20, 1),
-(3, 'Digital Marketing', 'digital-marketing', 'globe', 'https://images.unsplash.com/photo-1432821596592-e2c18b78144f?q=80&w=600', 30, 1),
-(4, 'UI/UX & Branding', 'branding-design', 'brush', 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=600', 40, 1),
-(5, 'Business Automation', 'business-automation', 'cpu', 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600', 50, 1)
+(1, 'Web & E-commerce Development', 'web-development', 'code', 'https://images.unsplash.com/photo-1547082299-de196ea013d6?q=80&w=600', 10, 1),
+(2, 'Mobile App Development', 'mobile-apps', 'smartphone', 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=600', 20, 1),
+(3, 'Custom Software & CRM', 'custom-software', 'cpu', 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600', 30, 1),
+(4, 'Social Media Marketing & Growth', 'social-media', 'globe', 'https://images.unsplash.com/photo-1432821596592-e2c18b78144f?q=80&w=600', 40, 1)
 ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `slug`=VALUES(`slug`), `is_active`=VALUES(`is_active`);
 
 -- 7. Agency Services
 INSERT INTO `services` (`id`, `category_id`, `title`, `slug`, `description`, `full_description`, `icon_svg`, `meta_title`, `meta_description`, `hero_image`, `features`, `benefits`, `technologies`, `packages_json`, `is_featured`, `is_active`, `display_order`) VALUES
-(1, 2, 'Shopify Development', 'shopify-development', 'High-conversion Shopify stores built with speed, custom themes, and conversion triggers.', 'We build bespoke Shopify experiences designed from the ground up to convert visits into sales.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"21\" r=\"1\"/><circle cx=\"20\" cy=\"21\" r=\"1\"/><path d=\"M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6\"/></svg>', 'Shopify Development Agency | WebFalx E-commerce Experts', 'Bespoke Shopify development agency building ultra-fast Liquid themes, API connections, and high-conversion e-commerce funnels.', 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1200', 'Bespoke Liquid Theme Design\nShopify API & ERP Integration\nOptimized Core Web Vitals Speed\nInteractive Checkout Upgrades', 'Increase average order values (AOV) by 24%\nHalve mobile loading latency times\nGain complete content controls without code lock-in', 'Shopify, JavaScript, Liquid, HTML5, CSS3, GraphQL', '[{\"name\":\"Launch Tier\",\"price\":\"$3,500\",\"features\":[\"Custom Homepage\",\"Up to 5 Collections\",\"Responsive layouts\",\"Essential Analytics\"]},{\"name\":\"Pro Growth\",\"price\":\"$6,000\",\"features\":[\"Bespoke Theme Development\",\"ERP / CRM Integrations\",\"Custom Cart Upsells\",\"Advanced Speed Tuning\"]}]', 1, 1, 10),
-(2, 1, 'WordPress Development', 'wordpress-development', 'Custom head-less or theme-based WordPress systems built without code bloat.', 'WordPress powers over 40% of the web, but standard themes are bloated and slow.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" ry=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/></svg>', 'Custom WordPress Development Services | WebFalx', 'High-performance WordPress developer agency. Custom themes, Gutenberg blocks, headless architectures, and security configurations.', 'https://images.unsplash.com/photo-1547082299-de196ea013d6?q=80&w=1200', 'Custom Gutenberg Block Development\nSecure Host & Cache Setup\nZero Page-Builder Bloat\nAPI Headless Integrations', 'Top-tier SEO structures right out of the box\nEasily manage layouts without breaking templates\nPrevent server-side security vulnerabilities', 'WordPress, PHP 8, MySQL, Gutenberg, React, Vanilla JS', '[{\"name\":\"Starter Site\",\"price\":\"$2,800\",\"features\":[\"Bespoke WordPress theme\",\"Up to 5 layouts\",\"Schema setup\",\"Contact forms integrations\"]},{\"name\":\"Enterprise Blocks\",\"price\":\"$5,200\",\"features\":[\"Headless configuration option\",\"Custom block layouts library\",\"CRM integrations\",\"Advanced SEO setups\"]}]', 1, 1, 20),
-(3, 3, 'Search Engine Optimization', 'seo-marketing', 'Rank #1 on Google. We combine technical code modifications and keyword targeting.', 'Our technical SEO services focus on code optimizations, JSON-LD schema layouts, structure audits, and content audits to earn authority.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/></svg>', 'Technical SEO Agency & Search Engine Ranking | WebFalx', 'Search Engine Optimization agency. Increase rankings, organic website clicks, and sales leads with clean code compliance.', 'https://images.unsplash.com/photo-1432821596592-e2c18b78144f?q=80&w=1200', 'JSON-LD Schema Implementations\nMobile Usability Auditing\nKeyword & Competitor Mapping\nOptimized Canonical & Breadcrumbs', 'Dominate local and national search channels\nReduce reliance on expensive paid ads campaigns\nGain long-term organic authority and trust', 'Google Search Console, Schema JSON, Ahrefs, Semrush', '[{\"name\":\"SEO Growth\",\"price\":\"$1,500/mo\",\"features\":[\"Keyword Strategy Map\",\"Technical code audits\",\"3 Optimized blog insights/mo\",\"Local SEO setup\"]},{\"name\":\"Market Dominator\",\"price\":\"$3,000/mo\",\"features\":[\"Complete market takeover strategy\",\"Advanced landing creations\",\"10 Optimized pages/mo\",\"Interactive link-building plans\"]}]', 1, 1, 30),
-(4, 5, 'CRM & Automation Systems', 'crm-automation', 'Connect internal databases, emails, and forms to eliminate repetitive labor.', 'We connect and automate operations across platforms (Salesforce, HubSpot, custom databases, and emails) to reduce operational friction.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>', 'Custom CRM Integrations & Business Automations | WebFalx', 'Streamline agency operations. We build custom business dashboards, Salesforce connections, and automated client funnels.', 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200', 'Bespoke CRM Dashboard Panels\nThird-Party API Connections\nLead Auto-Responder Workflows\nDatabase Integrations', 'Save up to 15 hours of manual admin labor weekly\nInstantly follow up with digital marketing leads\nConsolidate dashboard statistics in one layout', 'PHP 8, MySQL, Python, Node, Salesforce API, Zapier', '[{\"name\":\"Automation Setup\",\"price\":\"$3,200\",\"features\":[\"App connections (Zapier/Make)\",\"Form-to-CRM integrations\",\"Default lead email sequences\"]},{\"name\":\"Bespoke CRM Portal\",\"price\":\"$8,500\",\"features\":[\"Custom coded server portal\",\"Private database setup\",\"Advanced visual dashboards\",\"Employee roles configurations\"]}]', 1, 1, 40)
+(1, 1, 'Websites & E-commerce', 'websites-ecommerce', 'High-performance websites, stores and conversion-focused digital experiences built around your business.', 'We build bespoke websites, real estate portals, and Shopify e-commerce experiences designed from the ground up to convert visits into sales.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"21\" r=\"1\"/><circle cx=\"20\" cy=\"21\" r=\"1\"/><path d=\"M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6\"/></svg>', 'Websites & E-commerce Development | WebFalx', 'Bespoke website and e-commerce development agency building ultra-fast custom architectures, Shopify stores, and high-conversion funnels.', 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1200', 'Bespoke Web Design\nReal Estate Portals\nShopify & E-commerce\nSEO Architecture', 'Increase average conversion rates by 24%\nHalve mobile loading latency times\nGain complete content controls without code lock-in', 'PHP 8, JavaScript, React, Next.js, Shopify, Liquid, MySQL', '[{\"name\":\"Launch Web\",\"price\":\"$3,500\",\"features\":[\"Custom Homepage\",\"Up to 5 Pages\",\"Responsive layouts\",\"Essential SEO\"]},{\"name\":\"Pro E-com\",\"price\":\"$6,000\",\"features\":[\"Bespoke Theme Development\",\"Custom Cart Upsells\",\"Advanced Speed Tuning\"]}]', 1, 1, 10),
+(2, 2, 'Mobile App Development', 'mobile-app-development', 'Custom mobile applications designed around your customers, team and business workflow.', 'From customer-facing apps to internal team applications, we design and develop custom mobile experiences for Android and iOS.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><line x1=\"12\" x2=\"12.01\" y1=\"18\" y2=\"18\"/></svg>', 'Mobile App Development Services | WebFalx', 'Custom iOS and Android mobile app development with cross-platform and native engineering.', 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1200', 'Customer Apps\nBusiness & Staff Apps\nMarketplace Apps\nAPI Integrations', 'Put your business in customer pockets\nStreamline field operations\nFast cross-platform deployment', 'Flutter, React Native, Kotlin, Swift, Firebase, REST APIs', '[{\"name\":\"MVP App\",\"price\":\"$5,000\",\"features\":[\"Core User Journey\",\"iOS & Android\",\"Firebase Auth\",\"REST API\"]},{\"name\":\"Custom Platform\",\"price\":\"$12,000\",\"features\":[\"Multi-role user portals\",\"Payment Gateways\",\"Push Notifications\",\"Real-time Sync\"]}]', 1, 1, 20),
+(3, 3, 'Custom Software & CRM', 'custom-software-crm', 'Stop forcing your business into generic software. We build custom systems around the way your team works.', 'We build custom CRM, lead management, and operational dashboards tailored specifically to your company workflow.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>', 'Custom Software & CRM Development | WebFalx', 'Streamline agency operations. We build custom business dashboards, WhatsApp connections, and automated client funnels.', 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200', 'Bespoke CRM Panels\nWhatsApp API Auto-Responders\nLead Funnel Automation\nCustom Business Modules', 'Save up to 20 hours of manual admin labor weekly\nInstantly follow up with sales leads\nConsolidate business metrics in one dashboard', 'PHP 8, MySQL, PostgreSQL, Node.js, WhatsApp API, Zapier', '[{\"name\":\"Workflow CRM\",\"price\":\"$4,200\",\"features\":[\"Lead Intake Pipeline\",\"WhatsApp Integration\",\"Task Management\"]},{\"name\":\"Enterprise Portal\",\"price\":\"$9,500\",\"features\":[\"Custom Database Engine\",\"Multi-role Access\",\"Live Analytics Dashboards\",\"Custom Invoicing\"]}]', 1, 1, 30),
+(4, 4, 'Social Media Marketing & Growth', 'social-media-marketing', 'Strategy, content, creative production, community management and paid campaigns to grow your business.', 'We handle the strategy, creative reels, graphics, copywriting, publishing, and Meta Ads growth behind your brand.', '<svg width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/></svg>', 'Social Media Marketing & Paid Growth | WebFalx', 'Performance social media marketing, creative production, and Meta Ads lead generation.', 'https://images.unsplash.com/photo-1432821596592-e2c18b78144f?q=80&w=1200', 'Social Media Strategy\nContent Production & Reels\nMeta Ads Lead Gen\nMonthly Analytics', 'Continuous stream of qualified inquiries\nElevated brand authority on Instagram & LinkedIn\nPredictable acquisition cost', 'Instagram, Facebook, LinkedIn, YouTube, Meta Ads Manager', '[{\"name\":\"Growth Plan\",\"price\":\"$1,500/mo\",\"features\":[\"20 Branded Posts\",\"Reels & Stories\",\"Meta Ads Setup\",\"Monthly Reports\"]},{\"name\":\"Market Dominator\",\"price\":\"$3,000/mo\",\"features\":[\"Full Production Suite\",\"Dedicated Ad Manager\",\"Influencer Collabs\",\"Advanced Funnels\"]}]', 1, 1, 40)
 ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `is_active`=VALUES(`is_active`);
 
 -- 8. Agency Process Steps
 INSERT INTO `process_steps` (`step_number`, `title`, `description`, `display_order`, `is_active`) VALUES
-(1, 'Research', 'Analyzing target audience behaviors, competitor gaps, and marketing opportunities.', 10, 1),
-(2, 'Planning', 'Developing user journeys, software architecture plans, and conversion-funnel pathways.', 20, 1),
+(1, 'Discovery', 'Analyzing target audience behaviors, competitor gaps, and system requirements.', 10, 1),
+(2, 'Architecture', 'Developing user journeys, software architecture plans, and conversion pathways.', 20, 1),
 (3, 'Design', 'Drafting high-fidelity UI layout frames with premium, minimalist aesthetic styles.', 30, 1),
-(4, 'Development', 'Writing clean, optimized markup and backend integrations without code bloat.', 40, 1),
-(5, 'Testing', 'Conducting thorough validation against load performance, mobile formats, and forms security.', 50, 1),
-(6, 'Launch', 'Deploying optimizations, setting up server caches, and submitting canonical links to crawlers.', 60, 1),
-(7, 'Support', 'Providing ongoing code maintenance, tracking conversion analytics, and maintaining integrations.', 70, 1)
+(4, 'Development', 'Writing clean, optimized markup, mobile code, and backend database integrations.', 40, 1),
+(5, 'Testing', 'Validating load performance, mobile responsiveness, and end-to-end security.', 50, 1),
+(6, 'Launch', 'Deploying optimizations, configuring server caches, and initiating growth campaigns.', 60, 1),
+(7, 'Support & Scale', 'Providing ongoing technical maintenance, conversion tracking, and campaign scaling.', 70, 1)
 ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `is_active`=VALUES(`is_active`);
 
 -- 9. Portfolio Categories
 INSERT INTO `portfolio_categories` (`id`, `name`, `slug`, `display_order`, `is_active`) VALUES
-(1, 'Shopify Store', 'shopify-store', 10, 1),
-(2, 'WordPress Website', 'wordpress-website', 20, 1),
-(3, 'CRM System', 'crm-system', 30, 1),
-(4, 'UI/UX Design', 'uiux-design', 40, 1),
-(5, 'Custom PHP Website', 'custom-php-website', 50, 1)
+(1, 'Websites', 'websites', 10, 1),
+(2, 'E-commerce', 'e-commerce', 20, 1),
+(3, 'CRM / Software', 'crm-software', 30, 1),
+(4, 'Mobile Apps', 'mobile-apps', 40, 1),
+(5, 'Social Media & Growth', 'social-media', 50, 1),
+(6, 'Landing Pages', 'landing-pages', 60, 1)
 ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `slug`=VALUES(`slug`), `is_active`=VALUES(`is_active`);
 
 -- 10. Portfolio Projects
@@ -248,7 +248,7 @@ ON DUPLICATE KEY UPDATE `description`=VALUES(`description`);
 
 -- 23. Unified Leads Table
 INSERT INTO `leads` (`lead_id`, `lead_type`, `full_name`, `phone`, `whatsapp`, `email`, `company_name`, `city`, `state`, `country`, `business_type`, `service_interested`, `budget`, `subject`, `message`, `status`, `priority`) VALUES
-('WF-202607-0001', 'inquiry', 'John Doe', '6265551234', '6265551234', 'johndoe@gmail.com', 'Doe Logistics', 'Pasadena', 'California', 'USA', 'Logistics', 'Custom PHP Web Portal', '$5k - $10k', 'New Portal scope', 'Looking to construct a custom portal.', 'New', 'High')
+('WF-202607-0001', 'inquiry', 'John Doe', '6265551234', '6265551234', 'johndoe@gmail.com', 'Doe Logistics', 'Pasadena', 'California', 'USA', 'Logistics', 'Custom PHP Web Portal', '₹50,000 – ₹1 Lakh', 'New Portal scope', 'Looking to construct a custom portal.', 'New', 'High')
 ON DUPLICATE KEY UPDATE `message`=VALUES(`message`);
 
 -- 24. CMS Blog Tables

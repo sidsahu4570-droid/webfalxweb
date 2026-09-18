@@ -6,7 +6,7 @@
 
 require_once __DIR__ . '/includes/functions.php';
 
-// Fetch Portfolio Categories
+// Fetch Portfolio Categories (with fallback for 4-pillar portfolio structure)
 $categories = [];
 if ($db !== null) {
     try {
@@ -14,6 +14,16 @@ if ($db !== null) {
     } catch (PDOException $e) {
         error_log("Failed to fetch portfolio categories: " . $e->getMessage());
     }
+}
+if (empty($categories)) {
+    $categories = [
+        ['name' => 'Websites', 'slug' => 'websites'],
+        ['name' => 'E-commerce', 'slug' => 'e-commerce'],
+        ['name' => 'CRM / Software', 'slug' => 'crm-software'],
+        ['name' => 'Mobile Apps', 'slug' => 'mobile-apps'],
+        ['name' => 'Social Media & Growth', 'slug' => 'social-media'],
+        ['name' => 'Landing Pages', 'slug' => 'landing-pages']
+    ];
 }
 
 // Fetch Active Portfolio Projects
@@ -31,16 +41,53 @@ if ($db !== null) {
         error_log("Failed to fetch portfolio projects: " . $e->getMessage());
     }
 }
+if (empty($projects)) {
+    $projects = [
+        [
+            'title' => 'Apex Medical Intake Portal',
+            'slug' => 'apex-medical-portal',
+            'client' => 'Apex Medical Group',
+            'cat_slug' => 'crm-software',
+            'cat_name' => 'CRM / Software',
+            'description' => 'A clean patient intake and SMS automated appointment reminders portal that reduced check-in delays by 68%.',
+            'technology' => 'PHP 8, MySQL, Tailwind, Vanilla JS, Twilio API',
+            'thumbnail_url' => 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=600',
+            'completion_date' => '2026-03-15'
+        ],
+        [
+            'title' => 'Vanguard Luxury Storefront',
+            'slug' => 'ecom-luxury-wear',
+            'client' => 'Vanguard Couture',
+            'cat_slug' => 'e-commerce',
+            'cat_name' => 'E-commerce',
+            'description' => 'An elegant storefront presenting high-end apparel with sub-second page loads and dynamic AJAX cart.',
+            'technology' => 'Shopify, Liquid, JavaScript, HTML5, WebP',
+            'thumbnail_url' => 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600',
+            'completion_date' => '2026-04-10'
+        ],
+        [
+            'title' => 'Horizon Real Estate Portal',
+            'slug' => 'real-estate-horizon',
+            'client' => 'Horizon Real Estate',
+            'cat_slug' => 'websites',
+            'cat_name' => 'Websites',
+            'description' => 'An interactive property listing platform with Leaflet interactive maps and instant WhatsApp enquiry integration.',
+            'technology' => 'PHP 8, MySQL, Leaflet Maps API, CSS Grid, AJAX',
+            'thumbnail_url' => 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=600',
+            'completion_date' => '2026-05-18'
+        ]
+    ];
+}
 
 // Read Stats Settings
 $total_proj = get_setting('stat_total_projects', '150');
 $web_deliv = get_setting('stat_websites_delivered', '95');
 $shop_store = get_setting('stat_shopify_stores', '35');
-$crm_sys = get_setting('stat_crm_systems', '20');
+$crm_sys = get_setting('stat_crm_systems', '25');
 
 $page_seo = [
-    'title' => 'Portfolio of Completed Case Studies | WebFalx Agency',
-    'description' => 'Explore our completed e-commerce Shopify sites, WordPress designs, and custom CRM software implementations designed for high conversions.'
+    'title' => 'Portfolio of Completed Case Studies | WebFalx',
+    'description' => 'Explore our completed websites, e-commerce stores, custom CRM software, and digital growth implementations.'
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -237,7 +284,7 @@ if (!empty($general_testimonials)):
                 <p style="margin-bottom: var(--spacing-md); font-size: 1.1rem; color: var(--color-text-secondary-dark);">Connect with our engineering team for a technical overview and detailed pricing structure matching your project expectations.</p>
                 <div style="display: flex; gap: var(--spacing-sm); justify-content: center; flex-wrap: wrap;">
                     <a href="tel:<?php echo esc_attr(APP_PHONE); ?>" class="btn btn-primary">Call: <?php echo esc(APP_PHONE); ?></a>
-                    <a href="mailto:<?php echo esc_attr(get_setting('contact_email', 'hello@webfalx.com')); ?>" class="btn btn-secondary">Email Team</a>
+                    <a href="mailto:<?php echo esc_attr(get_setting('contact_email', 'business@webfalx.com')); ?>" class="btn btn-secondary">Email Team</a>
                 </div>
             </div>
         </div>

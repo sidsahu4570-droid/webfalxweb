@@ -59,15 +59,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         require_csrf_token();
 
         $full_name = sanitize_input($_POST['full_name'] ?? '');
-        $phone = sanitize_input($_POST['phone'] ?? '');
+        $country_code = sanitize_input($_POST['country_code'] ?? '+91');
+        $raw_phone = sanitize_input($_POST['phone'] ?? '');
         $email = sanitize_input($_POST['email'] ?? '');
         $company_name = sanitize_input($_POST['company_name'] ?? '');
         $budget = sanitize_input($_POST['budget'] ?? '');
         $message = sanitize_input($_POST['message'] ?? '');
 
+        // Normalize Country Code & Phone
+        $clean_code = '+' . preg_replace('/[^0-9]/', '', $country_code);
+        if ($clean_code === '+') { $clean_code = '+91'; }
+        $phone_digits = preg_replace('/[^0-9]/', '', $raw_phone);
+
+        if (!empty($raw_phone)) {
+            if (strpos($raw_phone, '+') === 0) {
+                $phone = '+' . preg_replace('/[^0-9]/', '', $raw_phone);
+            } else {
+                $phone = $clean_code . ' ' . $phone_digits;
+            }
+        } else {
+            $phone = '';
+        }
+
         // Validation checks
-        if (empty($full_name) || empty($phone) || empty($email) || empty($message)) {
+        if (empty($full_name) || empty($phone_digits) || empty($email) || empty($message)) {
             $error_message = 'Please fill out all required fields.';
+        } elseif (strlen($phone_digits) < 5 || strlen($phone_digits) > 15) {
+            $error_message = 'Please enter a valid phone number.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = 'Please provide a valid email address.';
         } else {
@@ -301,12 +319,14 @@ require_once __DIR__ . '/includes/header.php';
                         
                         <div class="form-group" style="margin-bottom: 10px;">
                             <label for="full_name" style="font-size: 0.75rem; margin-bottom: 2px;">Full Name *</label>
-                            <input type="text" name="full_name" id="full_name" class="form-control" placeholder="Acme client" required>
+                            <input type="text" name="full_name" id="full_name" class="form-control" placeholder="Siddharth Sahu" required>
                         </div>
                         
                         <div class="form-group" style="margin-bottom: 10px;">
                             <label for="phone" style="font-size: 0.75rem; margin-bottom: 2px;">Phone Number *</label>
-                            <input type="text" name="phone" id="phone" class="form-control" placeholder="e.g. 6266273414" required>
+                            <div class="phone-input-group" data-code-name="country_code" data-default-code="+91">
+                                <input type="tel" name="phone" id="phone" class="form-control phone-number-input" placeholder="6266273414" required>
+                            </div>
                         </div>
                         
                         <div class="form-group" style="margin-bottom: 10px;">
@@ -322,10 +342,13 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="form-group" style="margin-bottom: 10px;">
                             <label for="budget" style="font-size: 0.75rem; margin-bottom: 2px;">Estimated Budget</label>
                             <select name="budget" id="budget" class="form-control" style="background: var(--color-bg-dark); cursor: pointer;">
-                                <option value="Under $2.5k">Under $2.5k</option>
-                                <option value="$2.5k - $5k">$2.5k - $5k</option>
-                                <option value="$5k - $10k">$5k - $10k</option>
-                                <option value="$10k+">$10k+</option>
+                                <option value="₹15,000 – ₹30,000">₹15,000 – ₹30,000</option>
+                                <option value="₹30,000 – ₹50,000">₹30,000 – ₹50,000</option>
+                                <option value="₹50,000 – ₹1 Lakh">₹50,000 – ₹1 Lakh</option>
+                                <option value="₹1 Lakh – ₹2.5 Lakh">₹1 Lakh – ₹2.5 Lakh</option>
+                                <option value="₹2.5 Lakh – ₹5 Lakh">₹2.5 Lakh – ₹5 Lakh</option>
+                                <option value="₹5 Lakh+">₹5 Lakh+</option>
+                                <option value="Not Sure / Need Guidance">Not Sure / Need Guidance</option>
                             </select>
                         </div>
                         
@@ -441,7 +464,7 @@ require_once __DIR__ . '/includes/header.php';
     <a href="tel:<?php echo esc_attr(APP_PHONE); ?>" class="btn btn-secondary" style="background: var(--color-bg-dark); border-color: rgba(255,255,255,0.1);">
         Call Now
     </a>
-    <a href="https://wa.me/<?php echo esc_attr(APP_PHONE); ?>?text=<?php echo urlencode('Hello WebFalx! I would like to query info about: ' . $service['title']); ?>" target="_blank" rel="noopener" class="btn btn-primary" style="background: #10b981; box-shadow: none;">
+    <a href="https://wa.me/<?php echo esc_attr(preg_replace('/[^0-9]/', '', get_setting('whatsapp_number', '916266273414'))); ?>?text=<?php echo urlencode('Hello WebFalx! I would like to query info about: ' . $service['title']); ?>" target="_blank" rel="noopener" class="btn btn-primary" style="background: #10b981; box-shadow: none;">
         WhatsApp Chat
     </a>
 </div>

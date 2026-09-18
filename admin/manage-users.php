@@ -165,7 +165,7 @@ require_once __DIR__ . '/admin_header.php';
 
             <div class="form-group">
                 <label for="us_email">Email Address</label>
-                <input type="email" name="email" id="us_email" class="form-control" value="<?php echo esc_attr($edit_user['email'] ?? ''); ?>" required placeholder="alex@webfalx.com">
+                <input type="email" name="email" id="us_email" class="form-control" value="<?php echo esc_attr($edit_user['email'] ?? ''); ?>" required placeholder="business@webfalx.com">
             </div>
 
             <div class="form-group">

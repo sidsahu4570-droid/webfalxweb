@@ -154,15 +154,46 @@ function require_admin() {
 function get_setting(string $key, string $default = ''): string {
     global $db;
     if (!$db) {
+        if ($key === 'contact_email') return 'business@webfalx.com';
+        if ($key === 'sender_email') return 'business@webfalx.com';
+        if ($key === 'notification_email') return 'business@webfalx.com';
+        if ($key === 'whatsapp_number') return '916266273414';
+        if ($key === 'social_instagram') return 'https://www.instagram.com/webfalx/';
+        if ($key === 'social_linkedin') return 'https://www.linkedin.com/company/webfalx/';
         return $default;
     }
     try {
         $stmt = $db->prepare("SELECT setting_value FROM site_settings WHERE setting_key = :key LIMIT 1");
         $stmt->execute(['key' => $key]);
         $row = $stmt->fetch();
-        return $row ? $row['setting_value'] : $default;
+        $val = $row ? $row['setting_value'] : $default;
+        if ($key === 'contact_email' && (empty($val) || $val === 'careers@webfalx.com')) {
+            return 'business@webfalx.com';
+        }
+        if ($key === 'sender_email' && (empty($val) || $val === 'careers@webfalx.com')) {
+            return 'business@webfalx.com';
+        }
+        if ($key === 'notification_email' && (empty($val) || $val === 'careers@webfalx.com')) {
+            return 'business@webfalx.com';
+        }
+        if ($key === 'whatsapp_number' && (empty($val) || $val === '16266273414' || $val === '6266273414')) {
+            return '916266273414';
+        }
+        if ($key === 'social_instagram' && (empty($val) || $val === '#' || strpos($val, 'instagram.com/webfalx') === false)) {
+            return 'https://www.instagram.com/webfalx/';
+        }
+        if ($key === 'social_linkedin' && (empty($val) || $val === '#' || strpos($val, 'linkedin.com/company/webfalx') === false)) {
+            return 'https://www.linkedin.com/company/webfalx/';
+        }
+        return $val;
     } catch (PDOException $e) {
         error_log("Failed to fetch setting '$key': " . $e->getMessage());
+        if ($key === 'contact_email') return 'business@webfalx.com';
+        if ($key === 'sender_email') return 'business@webfalx.com';
+        if ($key === 'notification_email') return 'business@webfalx.com';
+        if ($key === 'whatsapp_number') return '916266273414';
+        if ($key === 'social_instagram') return 'https://www.instagram.com/webfalx/';
+        if ($key === 'social_linkedin') return 'https://www.linkedin.com/company/webfalx/';
         return $default;
     }
 }

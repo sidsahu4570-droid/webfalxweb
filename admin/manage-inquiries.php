@@ -87,7 +87,15 @@ if ($db !== null) {
                             <td>
                                 <strong style="color: #ffffff;"><?php echo esc($inq['full_name']); ?></strong>
                                 <div style="font-size: 0.8rem; color: var(--color-text-secondary-dark);"><?php echo esc($inq['email']); ?></div>
-                                <div style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Tel: <?php echo esc($inq['phone']); ?></div>
+                                <?php
+                                    $clean_inq_wa = preg_replace('/[^0-9]/', '', $inq['phone']);
+                                ?>
+                                <div style="font-size: 0.8rem; color: var(--color-text-secondary-dark); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    <span>Tel: <strong style="color: #ffffff;"><?php echo esc($inq['phone']); ?></strong></span>
+                                    <?php if (!empty($clean_inq_wa)): ?>
+                                        <a href="https://wa.me/<?php echo $clean_inq_wa; ?>" target="_blank" title="Chat on WhatsApp" style="color: #10b981; font-weight: 700; text-decoration: none; font-size: 0.72rem; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;">💬 WhatsApp</a>
+                                    <?php endif; ?>
+                                </div>
                                 <?php if (!empty($inq['company_name'])): ?>
                                     <div style="font-size: 0.75rem; color: var(--color-accent); font-weight: 600;">Co: <?php echo esc($inq['company_name']); ?></div>
                                 <?php endif; ?>

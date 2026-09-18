@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Step 4: Import SQL Schemas & Create Admin
     elseif ($action === 'finalize_setup') {
         $adm_user = trim($_POST['admin_username'] ?? 'admin');
-        $adm_email = trim($_POST['admin_email'] ?? 'admin@webfalx.com');
+        $adm_email = trim($_POST['admin_email'] ?? 'business@webfalx.com');
         $adm_pass = $_POST['admin_password'] ?? 'AdminPassword123!';
 
         if (empty($adm_user) || empty($adm_pass)) {
@@ -414,7 +414,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <div class="form-group">
                 <label for="adm_email">Email address</label>
-                <input type="email" name="admin_email" id="adm_email" class="form-control" value="admin@webfalx.com" required>
+                <input type="email" name="admin_email" id="adm_email" class="form-control" value="business@webfalx.com" required>
             </div>
             <div class="form-group">
                 <label for="adm_pass">Password</label>

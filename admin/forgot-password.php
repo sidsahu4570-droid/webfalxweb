@@ -108,7 +108,7 @@ require_once __DIR__ . '/../includes/header.php';
                 
                 <div class="form-group" style="margin-bottom: 1.5rem;">
                     <label for="email">Administrative Email</label>
-                    <input type="email" name="email" id="email" class="form-control" placeholder="admin@webfalx.com" required autocomplete="email">
+                    <input type="email" name="email" id="email" class="form-control" placeholder="business@webfalx.com" required autocomplete="email">
                 </div>
                 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">

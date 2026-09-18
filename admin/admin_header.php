@@ -40,18 +40,28 @@ $admin_title = $page_seo['title'] ?? 'WebFalx Administration Console';
         }
 
         .admin-layout-grid {
-            display: grid;
-            grid-template-columns: 280px 1fr;
+            display: flex;
             gap: var(--spacing-md);
-            align-items: start;
+            align-items: flex-start;
+            position: relative;
         }
         
-        .admin-sidebar {
-            position: sticky;
-            top: 90px;
-            height: calc(100vh - 110px);
-            overflow-y: auto;
-            z-index: 90;
+        @media (min-width: 1025px) {
+            .admin-sidebar {
+                position: fixed;
+                top: 90px;
+                left: var(--spacing-md);
+                width: 280px;
+                height: calc(100vh - 105px);
+                overflow-y: auto;
+                z-index: 90;
+            }
+            
+            .admin-main {
+                flex: 1;
+                margin-left: 296px;
+                min-width: 0;
+            }
         }
 
         /* Custom scrollbar for sidebar menu */
@@ -91,6 +101,20 @@ $admin_title = $page_seo['title'] ?? 'WebFalx Administration Console';
             color: #ffffff;
             border-color: transparent;
             transform: translateX(4px);
+        }
+        .menu-category-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--color-accent);
+            padding: 0.75rem 0.5rem 0.25rem 0.5rem;
+            margin-top: 0.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .menu-category-title:first-child {
+            margin-top: 0;
+            padding-top: 0.1rem;
         }
         .admin-content-box {
             padding: var(--spacing-md);
@@ -143,7 +167,11 @@ $admin_title = $page_seo['title'] ?? 'WebFalx Administration Console';
         
         @media (max-width: 1024px) {
             .admin-layout-grid {
-                grid-template-columns: 1fr;
+                display: block;
+            }
+            .admin-main {
+                margin-left: 0;
+                width: 100%;
             }
             .admin-sidebar-toggle-btn {
                 display: inline-flex;
@@ -200,9 +228,9 @@ $admin_title = $page_seo['title'] ?? 'WebFalx Administration Console';
                 <button class="admin-sidebar-toggle-btn" id="adminSidebarToggle" type="button" aria-label="Toggle Sidebar" style="margin-right: 12px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                 </button>
-                <a href="<?php echo BASE_URL; ?>" class="logo-link">
-                    <span class="gradient-text"><?php echo esc(APP_NAME); ?> Admin</span>
-                    <span class="logo-dot">.</span>
+                <a href="<?php echo BASE_URL; ?>admin/dashboard.php" class="logo-link" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                    <span style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; line-height: 1;">Web<span style="color: var(--color-accent);">Falx</span></span>
+                    <span style="font-size: 0.75rem; font-weight: 800; color: var(--color-accent); text-transform: uppercase; letter-spacing: 1px; background: rgba(6,182,212,0.12); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(6,182,212,0.25);">Admin</span>
                 </a>
             </div>
             <div>
@@ -220,23 +248,65 @@ $admin_title = $page_seo['title'] ?? 'WebFalx Administration Console';
             var sidebar = document.querySelector('.admin-sidebar');
             var overlay = document.getElementById('adminSidebarOverlay');
 
-            if (toggleBtn && sidebar && overlay) {
-                function toggleSidebar() {
-                    sidebar.classList.toggle('active');
-                    overlay.classList.toggle('active');
+            if (sidebar) {
+                var STORAGE_KEY = 'admin_sidebar_scroll_top';
+
+                function saveSidebarScroll() {
+                    if (sidebar) {
+                        try {
+                            sessionStorage.setItem(STORAGE_KEY, sidebar.scrollTop.toString());
+                        } catch (e) {}
+                    }
                 }
-                
-                toggleBtn.addEventListener('click', toggleSidebar);
-                overlay.addEventListener('click', toggleSidebar);
-                
+
+                // Restore saved scroll position from sessionStorage
+                try {
+                    var savedScroll = sessionStorage.getItem(STORAGE_KEY);
+                    if (savedScroll !== null) {
+                        sidebar.scrollTop = parseInt(savedScroll, 10);
+                    }
+                } catch (e) {}
+
+                // Ensure active link remains visible inside the sidebar viewport
+                var activeLink = sidebar.querySelector('a.active');
+                if (activeLink) {
+                    var sidebarRect = sidebar.getBoundingClientRect();
+                    var activeRect = activeLink.getBoundingClientRect();
+
+                    if (activeRect.top < sidebarRect.top || activeRect.bottom > sidebarRect.bottom) {
+                        activeLink.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+                        saveSidebarScroll();
+                    }
+                }
+
+                // Event listeners to save scroll state
                 var links = sidebar.querySelectorAll('a');
                 links.forEach(function(link) {
                     link.addEventListener('click', function() {
-                        if (window.innerWidth <= 1024) {
-                            toggleSidebar();
+                        saveSidebarScroll();
+                        if (window.innerWidth <= 1024 && toggleBtn && overlay) {
+                            sidebar.classList.remove('active');
+                            overlay.classList.remove('active');
                         }
                     });
                 });
+
+                var scrollTimeout;
+                sidebar.addEventListener('scroll', function() {
+                    clearTimeout(scrollTimeout);
+                    scrollTimeout = setTimeout(saveSidebarScroll, 100);
+                });
+
+                window.addEventListener('beforeunload', saveSidebarScroll);
+
+                if (toggleBtn && overlay) {
+                    function toggleSidebar() {
+                        sidebar.classList.toggle('active');
+                        overlay.classList.toggle('active');
+                    }
+                    toggleBtn.addEventListener('click', toggleSidebar);
+                    overlay.addEventListener('click', toggleSidebar);
+                }
             }
         });
     </script>
@@ -246,35 +316,51 @@ $admin_title = $page_seo['title'] ?? 'WebFalx Administration Console';
             <div class="admin-layout-grid">
                 
                 <!-- Administration Sidebar Navigation -->
-                <aside class="admin-sidebar reveal">
+                <aside class="admin-sidebar">
                     <div class="glass-card">
                         <ul class="admin-sidebar-menu">
+                            <li class="menu-category-title">📊 Main Overview</li>
                             <li><a href="dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>">Console Overview</a></li>
-                            <li><a href="settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'settings.php' ? 'active' : ''; ?>">Website Settings</a></li>
-                            <li><a href="manage-media.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-media.php' ? 'active' : ''; ?>">Media Manager</a></li>
-                            <li><a href="menu-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'menu-manager.php' ? 'active' : ''; ?>">Menu Manager</a></li>
-                            <li><a href="seo-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'seo-manager.php' ? 'active' : ''; ?>">SEO Manager</a></li>
-                            <li><a href="theme-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'theme-settings.php' ? 'active' : ''; ?>">Theme Settings</a></li>
+
+                            <li class="menu-category-title">🌐 Website Content</li>
+                            <li><a href="settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'settings.php' ? 'active' : ''; ?>">General Settings</a></li>
+                            <li><a href="hero-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'hero-settings.php' ? 'active' : ''; ?>">Homepage & Hero</a></li>
                             <li><a href="section-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'section-manager.php' ? 'active' : ''; ?>">Layout Sections</a></li>
-                            <li><a href="hero-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'hero-settings.php' ? 'active' : ''; ?>">Hero & Stats</a></li>
-                            <li><a href="manage-logos.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-logos.php' ? 'active' : ''; ?>">Client Logos</a></li>
-                            <li><a href="manage-about.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-about.php' ? 'active' : ''; ?>">About Us CRUD</a></li>
-                            <li><a href="manage-categories.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-categories.php' ? 'active' : ''; ?>">Service Categories</a></li>
+                            <li><a href="menu-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'menu-manager.php' ? 'active' : ''; ?>">Navigation Menu</a></li>
+                            <li><a href="manage-about.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-about.php' ? 'active' : ''; ?>">About Us Content</a></li>
+
+                            <li class="menu-category-title">💼 Services & Portfolio</li>
                             <li><a href="manage-services.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-services.php' ? 'active' : ''; ?>">Services List</a></li>
-                            <li><a href="manage-process.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-process.php' ? 'active' : ''; ?>">Process Workflow</a></li>
+                            <li><a href="manage-categories.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-categories.php' ? 'active' : ''; ?>">Service Categories</a></li>
+                            <li><a href="manage-portfolio.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-portfolio.php' ? 'active' : ''; ?>">Portfolio Projects</a></li>
                             <li><a href="manage-portfolio-categories.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-portfolio-categories.php' ? 'active' : ''; ?>">Portfolio Categories</a></li>
-                            <li><a href="manage-portfolio.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-portfolio.php' ? 'active' : ''; ?>">Portfolio CRUD</a></li>
+                            <li><a href="manage-process.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-process.php' ? 'active' : ''; ?>">Workflow Process</a></li>
                             <li><a href="manage-testimonials.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-testimonials.php' ? 'active' : ''; ?>">Testimonials</a></li>
+                            <li><a href="manage-logos.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-logos.php' ? 'active' : ''; ?>">Client Logos</a></li>
                             <li><a href="manage-faqs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-faqs.php' ? 'active' : ''; ?>">FAQs Accordion</a></li>
-                            <li><a href="manage-blogs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-blogs.php' ? 'active' : ''; ?>">Blogs CMS</a></li>
+
+                            <li class="menu-category-title">📝 Blog & Media</li>
+                            <li><a href="manage-blogs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-blogs.php' ? 'active' : ''; ?>">Blog CMS</a></li>
+                            <li><a href="manage-media.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-media.php' ? 'active' : ''; ?>">Media Manager</a></li>
+
+                            <li class="menu-category-title">📈 Leads & Clients</li>
                             <li><a href="manage-leads.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-leads.php' ? 'active' : ''; ?>">Leads Pipeline</a></li>
-                            <li><a href="manage-clients.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-clients.php' ? 'active' : ''; ?>">Client Portal Admin</a></li>
+                            <li><a href="manage-inquiries.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-inquiries.php' ? 'active' : ''; ?>">Service Inquiries</a></li>
+                            <li><a href="manage-clients.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-clients.php' ? 'active' : ''; ?>">Client Portal</a></li>
+
+                            <li class="menu-category-title">🎯 Marketing & Appearance</li>
+                            <li><a href="seo-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'seo-manager.php' ? 'active' : ''; ?>">SEO & Redirects</a></li>
+                            <li><a href="theme-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'theme-settings.php' ? 'active' : ''; ?>">Theme & Styling</a></li>
+
+                            <li class="menu-category-title">⚙️ System & Advanced</li>
+                            <li><a href="manage-contact-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-contact-settings.php' ? 'active' : ''; ?>">Email & SMTP Settings</a></li>
                             <li><a href="manage-automation.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-automation.php' ? 'active' : ''; ?>">Business Automation</a></li>
-                            <li><a href="performance-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'performance-settings.php' ? 'active' : ''; ?>">System Health & Perf</a></li>
-                            <li><a href="manage-contact-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-contact-settings.php' ? 'active' : ''; ?>">Contact & SMTP</a></li>
-                            <li><a href="manage-users.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-users.php' ? 'active' : ''; ?>">User Accounts</a></li>
-                            <li><a href="backup-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'backup-manager.php' ? 'active' : ''; ?>">Backup Manager</a></li>
-                            <li><a href="activity-logs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'activity-logs.php' ? 'active' : ''; ?>">Activity Logs</a></li>
+                            <li><a href="performance-settings.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'performance-settings.php' ? 'active' : ''; ?>">System Health & Logs</a></li>
+                            <li><a href="backup-manager.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'backup-manager.php' ? 'active' : ''; ?>">Database Backups</a></li>
+                            <li><a href="activity-logs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'activity-logs.php' ? 'active' : ''; ?>">Activity Audit Logs</a></li>
+                            <li><a href="manage-users.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'manage-users.php' ? 'active' : ''; ?>">Admin User Seats</a></li>
+
+                            <li class="menu-category-title">👤 Account</li>
                             <li><a href="change-password.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'change-password.php' ? 'active' : ''; ?>">Update Password</a></li>
                         </ul>
                     </div>

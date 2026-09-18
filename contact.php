@@ -24,10 +24,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $form_type = sanitize_input($_POST['form_type'] ?? 'inquiry');
         $full_name = sanitize_input($_POST['full_name'] ?? '');
-        $phone = sanitize_input($_POST['phone'] ?? '');
-        $whatsapp = sanitize_input($_POST['whatsapp'] ?? '');
+        $country_code = sanitize_input($_POST['country_code'] ?? '+91');
+        $raw_phone = sanitize_input($_POST['phone'] ?? '');
         $email = sanitize_input($_POST['email'] ?? '');
         $company_name = sanitize_input($_POST['company_name'] ?? '');
+        
+        // Normalize Country Code & Phone
+        $clean_code = '+' . preg_replace('/[^0-9]/', '', $country_code);
+        if ($clean_code === '+') { $clean_code = '+91'; }
+        $phone_digits = preg_replace('/[^0-9]/', '', $raw_phone);
+        
+        if (!empty($raw_phone)) {
+            if (strpos($raw_phone, '+') === 0) {
+                $phone = '+' . preg_replace('/[^0-9]/', '', $raw_phone);
+            } else {
+                $phone = $clean_code . ' ' . $phone_digits;
+            }
+        } else {
+            $phone = '';
+        }
+
+        $whatsapp = $phone;
         
         $budget = sanitize_input($_POST['budget'] ?? '');
         $message = sanitize_input($_POST['message'] ?? '');
@@ -46,8 +63,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $num_pages = intval($_POST['num_pages'] ?? 0);
         $file_path = '';
 
-        if (empty($full_name) || empty($phone) || empty($email) || empty($message)) {
+        if (empty($full_name) || empty($phone_digits) || empty($email) || empty($message)) {
             throw new Exception("Please fill out all required fields.");
+        }
+
+        if (strlen($phone_digits) < 5 || strlen($phone_digits) > 15) {
+            throw new Exception("Please enter a valid phone number.");
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -147,7 +168,7 @@ if ($flash_success) {
 
 $page_seo = [
     'title' => 'Contact Our Agency & Get a Free Code Audit | WebFalx',
-    'description' => 'Get in touch with WebFalx. Request a custom web development quote or dial our Pasadena coordinates directly.'
+    'description' => 'Get in touch with WebFalx. Request a custom web development quote or contact our engineering desk directly.'
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -180,17 +201,13 @@ require_once __DIR__ . '/includes/header.php';
                             <a href="tel:<?php echo esc_attr(APP_PHONE); ?>" style="font-size: 1.1rem; font-weight: 600; color: #ffffff;"><?php echo esc(APP_PHONE); ?></a>
                         </li>
                         <li>
-                            <strong style="color: var(--color-secondary); display: block; font-size: 0.75rem; text-transform: uppercase;">Emergency Dispatch</strong>
-                            <a href="mailto:<?php echo esc_attr(get_setting('contact_email', 'hello@webfalx.com')); ?>" style="color: #ffffff;"><?php echo esc(get_setting('contact_email', 'hello@webfalx.com')); ?></a>
-                        </li>
-                        <li>
-                            <strong style="color: var(--color-text-muted-dark); display: block; font-size: 0.75rem; text-transform: uppercase;">Physical Office</strong>
-                            <p style="color: #ffffff;"><?php echo esc(get_setting('contact_address', 'Pasadena, California, USA')); ?></p>
+                            <strong style="color: var(--color-secondary); display: block; font-size: 0.75rem; text-transform: uppercase;">Email</strong>
+                            <a href="mailto:<?php echo esc_attr(get_setting('contact_email', 'business@webfalx.com')); ?>" style="color: #ffffff;"><?php echo esc(get_setting('contact_email', 'business@webfalx.com')); ?></a>
                         </li>
                         <li>
                             <strong style="color: var(--color-text-muted-dark); display: block; font-size: 0.75rem; text-transform: uppercase;">Business Hours</strong>
-                            <p style="color: #ffffff;">Mon - Fri: 9:00 AM - 6:00 PM (PST)</p>
-                            <small style="color: var(--color-accent);">Support Desk: 24/7/365</small>
+                            <p style="color: #ffffff;">Mon - Sat: 10:00 AM - 7:00 PM (IST)</p>
+                            <small style="color: var(--color-accent);">Support Desk: 10:00 AM - 7:00 PM (IST)</small>
                         </li>
                     </ul>
                 </div>
@@ -199,7 +216,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="glass-card glow-card" style="border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.02);">
                     <h4 style="color: #10b981; margin-bottom: 4px;">WhatsApp Secure Routing</h4>
                     <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin-bottom: 12px;">Chat directly with a senior technical architect for immediate project review answers.</p>
-                    <a href="https://wa.me/<?php echo esc_attr(get_setting('whatsapp_number', '16266273414')); ?>?text=<?php echo urlencode(get_setting('whatsapp_prefilled_msg', 'Hello WebFalx!')); ?>" target="_blank" rel="noopener" class="btn btn-primary" style="background: #10b981; box-shadow: none; width: 100%;">
+                    <a href="https://wa.me/<?php echo esc_attr(get_setting('whatsapp_number', '916266273414')); ?>?text=<?php echo urlencode(get_setting('whatsapp_prefilled_msg', 'Hello WebFalx!')); ?>" target="_blank" rel="noopener" class="btn btn-primary" style="background: #10b981; box-shadow: none; width: 100%;">
                         Open WhatsApp Chat
                     </a>
                 </div>
@@ -241,37 +258,34 @@ require_once __DIR__ . '/includes/header.php';
 
                             <div class="form-group">
                                 <label for="inq_name">Full Name *</label>
-                                <input type="text" name="full_name" id="inq_name" class="form-control" required placeholder="John Doe">
+                                <input type="text" name="full_name" id="inq_name" class="form-control" required placeholder="Siddharth Sahu">
                             </div>
 
                             <div class="grid grid-2" style="gap: 10px;">
                                 <div class="form-group">
                                     <label for="inq_phone">Phone Number *</label>
-                                    <input type="text" name="phone" id="inq_phone" class="form-control" required placeholder="e.g. 6266273414">
+                                    <div class="phone-input-group" data-code-name="country_code" data-default-code="+91">
+                                        <input type="tel" name="phone" id="inq_phone" class="form-control phone-number-input" required placeholder="6266273414">
+                                    </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="inq_wa">WhatsApp Number</label>
-                                    <input type="text" name="whatsapp" id="inq_wa" class="form-control" placeholder="Optional">
+                                    <label for="inq_email">Email Address *</label>
+                                    <input type="email" name="email" id="inq_email" class="form-control" required placeholder="siddharth@company.com">
                                 </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="inq_email">Email Address *</label>
-                                <input type="email" name="email" id="inq_email" class="form-control" required placeholder="johndoe@company.com">
                             </div>
 
                             <div class="grid grid-3" style="gap: 10px;">
                                 <div class="form-group">
                                     <label for="inq_city">City</label>
-                                    <input type="text" name="city" id="inq_city" class="form-control" placeholder="Pasadena">
+                                    <input type="text" name="city" id="inq_city" class="form-control" placeholder="City">
                                 </div>
                                 <div class="form-group">
                                     <label for="inq_state">State</label>
-                                    <input type="text" name="state" id="inq_state" class="form-control" placeholder="California">
+                                    <input type="text" name="state" id="inq_state" class="form-control" placeholder="State">
                                 </div>
                                 <div class="form-group">
                                     <label for="inq_country">Country</label>
-                                    <input type="text" name="country" id="inq_country" class="form-control" placeholder="USA">
+                                    <input type="text" name="country" id="inq_country" class="form-control" placeholder="Country">
                                 </div>
                             </div>
 
@@ -279,21 +293,25 @@ require_once __DIR__ . '/includes/header.php';
                                 <div class="form-group">
                                     <label for="inq_service">Service Interested</label>
                                     <select name="service_interested" id="inq_service" class="form-control" style="background: var(--color-bg-dark); cursor: pointer;">
-                                        <option value="Shopify Development">Shopify Store</option>
-                                        <option value="WordPress Website">WordPress Design</option>
-                                        <option value="Custom PHP Portal">Custom PHP Portal</option>
-                                        <option value="CRM System">CRM Automation</option>
-                                        <option value="SEO Growth">SEO / Digital marketing</option>
+                                        <option value="Website & E-commerce">Website &amp; E-commerce Development</option>
+                                        <option value="Mobile App Development">Mobile App Development (iOS / Android)</option>
+                                        <option value="Custom Software & CRM">Custom Software &amp; CRM / Automation</option>
+                                        <option value="Social Media Marketing">Social Media Marketing &amp; Meta Ads</option>
+                                        <option value="Complete Digital Ecosystem">Complete Digital Ecosystem (Web + App + CRM)</option>
+                                        <option value="Other Project">Other Custom Solution</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="inq_budget">Estimated Budget</label>
-                                    <select name="budget" id="inq_budget" class="form-control" style="background: var(--color-bg-dark); cursor: pointer;">
-                                        <option value="Under $2.5k">Under $2.5k</option>
-                                        <option value="$2.5k - $5k">$2.5k - $5k</option>
-                                        <option value="$5k - $10k">$5k - $10k</option>
-                                        <option value="$10k+">$10k+</option>
-                                    </select>
+                                     <select name="budget" id="inq_budget" class="form-control" style="background: var(--color-bg-dark); cursor: pointer;">
+                                         <option value="₹15,000 – ₹30,000">₹15,000 – ₹30,000</option>
+                                         <option value="₹30,000 – ₹50,000">₹30,000 – ₹50,000</option>
+                                         <option value="₹50,000 – ₹1 Lakh">₹50,000 – ₹1 Lakh</option>
+                                         <option value="₹1 Lakh – ₹2.5 Lakh">₹1 Lakh – ₹2.5 Lakh</option>
+                                         <option value="₹2.5 Lakh – ₹5 Lakh">₹2.5 Lakh – ₹5 Lakh</option>
+                                         <option value="₹5 Lakh+">₹5 Lakh+</option>
+                                         <option value="Not Sure / Need Guidance">Not Sure / Need Guidance</option>
+                                     </select>
                                 </div>
                             </div>
 
@@ -325,31 +343,33 @@ require_once __DIR__ . '/includes/header.php';
 
                             <div class="form-group">
                                 <label for="quo_name">Full Name *</label>
-                                <input type="text" name="full_name" id="quo_name" class="form-control" required placeholder="John Doe">
+                                <input type="text" name="full_name" id="quo_name" class="form-control" required placeholder="Siddharth Sahu">
                             </div>
 
                             <div class="grid grid-2" style="gap: 10px;">
                                 <div class="form-group">
                                     <label for="quo_phone">Phone Number *</label>
-                                    <input type="text" name="phone" id="quo_phone" class="form-control" required placeholder="e.g. 6266273414">
+                                    <div class="phone-input-group" data-code-name="country_code" data-default-code="+91">
+                                        <input type="tel" name="phone" id="quo_phone" class="form-control phone-number-input" required placeholder="6266273414">
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="quo_email">Email Address *</label>
-                                    <input type="email" name="email" id="quo_email" class="form-control" required placeholder="johndoe@company.com">
+                                    <input type="email" name="email" id="quo_email" class="form-control" required placeholder="siddharth@company.com">
                                 </div>
                             </div>
 
-                            <div class="grid grid-3" style="gap: 10px;">
+                            <div class="grid grid-3" style="gap: 10px; align-items: end;">
                                 <div class="form-group">
-                                    <label for="quo_company">Company</label>
+                                    <label for="quo_company" style="white-space: nowrap;">Company</label>
                                     <input type="text" name="company_name" id="quo_company" class="form-control" placeholder="Company Ltd">
                                 </div>
                                 <div class="form-group">
-                                    <label for="quo_service">Project Type</label>
+                                    <label for="quo_service" style="white-space: nowrap;">Project Type</label>
                                     <input type="text" name="service_interested" id="quo_service" class="form-control" placeholder="e.g. Shopify Store">
                                 </div>
                                 <div class="form-group">
-                                    <label for="quo_pages">Estimated Pages Count</label>
+                                    <label for="quo_pages" style="white-space: nowrap;">Est. Pages Count</label>
                                     <input type="number" name="num_pages" id="quo_pages" class="form-control" value="5">
                                 </div>
                             </div>
@@ -357,12 +377,15 @@ require_once __DIR__ . '/includes/header.php';
                             <div class="grid grid-2" style="gap: 10px;">
                                 <div class="form-group">
                                     <label for="quo_budget">Project Budget</label>
-                                    <select name="budget" id="quo_budget" class="form-control" style="background: var(--color-bg-dark); cursor: pointer;">
-                                        <option value="Under $2.5k">Under $2.5k</option>
-                                        <option value="$2.5k - $5k">$2.5k - $5k</option>
-                                        <option value="$5k - $10k">$5k - $10k</option>
-                                        <option value="$10k+">$10k+</option>
-                                    </select>
+                                     <select name="budget" id="quo_budget" class="form-control" style="background: var(--color-bg-dark); cursor: pointer;">
+                                         <option value="₹15,000 – ₹30,000">₹15,000 – ₹30,000</option>
+                                         <option value="₹30,000 – ₹50,000">₹30,000 – ₹50,000</option>
+                                         <option value="₹50,000 – ₹1 Lakh">₹50,000 – ₹1 Lakh</option>
+                                         <option value="₹1 Lakh – ₹2.5 Lakh">₹1 Lakh – ₹2.5 Lakh</option>
+                                         <option value="₹2.5 Lakh – ₹5 Lakh">₹2.5 Lakh – ₹5 Lakh</option>
+                                         <option value="₹5 Lakh+">₹5 Lakh+</option>
+                                         <option value="Not Sure / Need Guidance">Not Sure / Need Guidance</option>
+                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="quo_timeline">Timeline Expectation</label>
@@ -419,7 +442,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
                 <div class="faq-body">
                     <div class="faq-content">
-                        <p>Yes, clicking our sticky Call button routes dialing straight to our Pasadena desk team instantly.</p>
+                        <p>Yes, clicking our sticky Call button routes dialing straight to our technical desk team instantly.</p>
                     </div>
                 </div>
             </div>
@@ -428,7 +451,7 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <!-- Floating WhatsApp Widget (Prompt 6) -->
-<a href="https://wa.me/<?php echo esc_attr(get_setting('whatsapp_number', '16266273414')); ?>?text=<?php echo urlencode(get_setting('whatsapp_prefilled_msg', 'Hello WebFalx!')); ?>" target="_blank" rel="noopener" class="floating-whatsapp-widget">
+<a href="https://wa.me/<?php echo esc_attr(get_setting('whatsapp_number', '916266273414')); ?>?text=<?php echo urlencode(get_setting('whatsapp_prefilled_msg', 'Hello WebFalx!')); ?>" target="_blank" rel="noopener" class="floating-whatsapp-widget">
     <!-- Inline SVG WhatsApp Icon -->
     <svg width="28" height="28" fill="#ffffff" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.003 5.372 5.378 0 12.013 0c3.217.001 6.241 1.253 8.516 3.53C22.804 5.808 24 8.835 24 12.052c-.003 6.68-5.378 12.052-12.013 12.052-2.001-.001-3.968-.497-5.738-1.44L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.97C16.273 1.968 13.824 1.012 11.2 1.011c-5.437 0-9.86 4.371-9.864 9.8.001 1.957.521 3.867 1.509 5.568L1.75 22.25l6.096-1.597.001-.001z"/></svg>
 </a>

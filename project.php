@@ -351,7 +351,7 @@ require_once __DIR__ . '/includes/header.php';
     <a href="tel:<?php echo esc_attr(APP_PHONE); ?>" class="btn btn-secondary" style="background: var(--color-bg-dark); border-color: rgba(255,255,255,0.1);">
         Call Support
     </a>
-    <a href="https://wa.me/<?php echo esc_attr(APP_PHONE); ?>?text=<?php echo urlencode('Hello WebFalx! I saw your portfolio case study: ' . $project['title']); ?>" target="_blank" rel="noopener" class="btn btn-primary" style="background: #10b981; box-shadow: none;">
+    <a href="https://wa.me/<?php echo esc_attr(preg_replace('/[^0-9]/', '', get_setting('whatsapp_number', '916266273414'))); ?>?text=<?php echo urlencode('Hello WebFalx! I saw your portfolio case study: ' . $project['title']); ?>" target="_blank" rel="noopener" class="btn btn-primary" style="background: #10b981; box-shadow: none;">
         WhatsApp Scope
     </a>
 </div>

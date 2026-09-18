@@ -66,7 +66,7 @@ define('DB_PASS', getenv('DB_PASS') ?: '');  // Set DB_PASS env var on your live
 
 // 4. Global Constants
 define('APP_NAME', 'WebFalx');
-define('APP_PHONE', '6266273414');
+define('APP_PHONE', '+91 6266273414');
 
 // Robust protocol detection to handle SSL-terminating reverse proxies (like Cloudflare, AWS, Nginx)
 $is_https = (

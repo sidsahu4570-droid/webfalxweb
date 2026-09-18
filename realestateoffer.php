@@ -1,8 +1,9 @@
 <?php
 /**
  * WebFalx - Dedicated Real Estate Meta Ads Campaign Landing Page (/realestateoffer)
- * Target Audience: Real Estate Agents, Brokers, Builders, Developers, and Property Dealers
- * Core Offer: Professional Real Estate Website Built to Showcase Properties & Generate Enquiries
+ * Target Audience: Real Estate Developers, Builders, Property Dealers, Realtors & Consultants
+ * Core Angle: Don't lose property buyers because they couldn't find project information in one place.
+ * Primary Offer: Professional Real Estate Website + 1 MONTH FREE SOCIAL MEDIA MANAGEMENT (₹15,000 Value)
  */
 
 require_once __DIR__ . '/includes/functions.php';
@@ -31,14 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $business_name    = sanitize_input($_POST['business_name'] ?? '');
         $phone            = sanitize_input($_POST['phone'] ?? '');
         $email            = sanitize_input($_POST['email'] ?? '');
-        $city             = sanitize_input($_POST['city'] ?? '');
-        $business_type    = sanitize_input($_POST['business_type'] ?? 'Real Estate Agent');
-        $current_website  = sanitize_input($_POST['current_website'] ?? 'No Website');
-        $service_needed   = sanitize_input($_POST['service_needed'] ?? 'Property Listing Website');
+        $business_type    = sanitize_input($_POST['business_type'] ?? 'Real Estate Developer');
+        $current_presence = sanitize_input($_POST['current_presence'] ?? 'No Website');
 
         // Required validation
-        if (empty($full_name) || empty($business_name) || empty($phone) || empty($city)) {
-            throw new Exception("Please fill in all required fields (Full Name, Business Name, Phone/WhatsApp, and City).");
+        if (empty($full_name) || empty($business_name) || empty($phone)) {
+            throw new Exception("Please fill in all required fields (Full Name, Business Name, and Phone/WhatsApp).");
         }
 
         if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -53,21 +52,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lead_id_generated = 'RE-' . date('Ymd') . '-' . rand(1000, 9999);
 
         // Build lead details summary
-        $lead_notes = "Real Estate Website Plan Request\n" .
+        $lead_notes = "Real Estate Website + Free 1-Month Social Media Lead\n" .
                       "Business Type: {$business_type}\n" .
-                      "City: {$city}\n" .
-                      "Current Website: {$current_website}\n" .
-                      "Requirement: {$service_needed}";
+                      "Current Online Presence: {$current_presence}";
 
         // Save into existing leads table
         $stmt = $db->prepare("INSERT INTO `leads` (
             `lead_id`, `lead_type`, `full_name`, `company_name`, `business_type`, 
-            `phone`, `email`, `city`, `service_interested`, `subject`, `message`, 
+            `phone`, `email`, `service_interested`, `subject`, `message`, 
             `ip_address`, `user_agent`, `status`, `priority`
         ) VALUES (
             :lid, 'real_estate_offer', :name, :company, :btype, 
-            :phone, :email, :city, :service, :subject, :msg, 
-            :ip, :ua, 'New', 'High'
+            :phone, :email, 'Real Estate Website + 1-Month Free Social Media', 
+            :subject, :msg, :ip, :ua, 'New', 'High'
         )");
 
         $stmt->execute([
@@ -76,23 +73,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':company' => $business_name,
             ':btype'   => $business_type,
             ':phone'   => $phone,
-            ':email'   => $email ?: 'noreply@webfalx.com',
-            ':city'    => $city,
-            ':service' => $service_needed,
-            ':subject' => "Real Estate Website Plan: {$business_name} ({$city})",
+            ':email'   => $email ?: 'business@webfalx.com',
+            ':subject' => "Real Estate Lead: {$business_name} ({$business_type})",
             ':msg'     => $lead_notes,
             ':ip'      => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
             ':ua'      => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'
         ]);
 
-        // Server error log for SMTP fallback
+        // Server error log for backup logging
         $log_dir = __DIR__ . '/logs';
         if (!file_exists($log_dir)) {
             mkdir($log_dir, 0755, true);
         }
-        error_log("[REAL ESTATE LEAD] ID: {$lead_id_generated} | Name: {$full_name} | Company: {$business_name} | City: {$city} | Phone: {$phone}\n", 3, $log_dir . '/error.log');
+        error_log("[REAL ESTATE LEAD] ID: {$lead_id_generated} | Name: {$full_name} | Company: {$business_name} | Phone: {$phone}\n", 3, $log_dir . '/error.log');
 
-        flash_message('re_offer_success', "Thank you, {$full_name}! Your Real Estate Website Plan has been received (Ref: {$lead_id_generated}). Our real estate technical specialist will contact you within 2 business hours for your 15-minute strategy call.", 'success');
+        flash_message('re_offer_success', "Congratulations, {$full_name}! Your Real Estate Website Plan & 1-Month Free Social Media offer slot has been reserved (Ref: {$lead_id_generated}). Our real estate technical specialist will reach out within 2 hours for your 15-minute strategy call.", 'success');
         header('Location: ' . BASE_URL . 'realestateoffer?submitted=1#lead-form');
         exit;
 
@@ -106,13 +101,10 @@ if ($flash_success) {
     $success_message = $flash_success['message'];
 }
 
-// Configurable Scarcity Slots
-$monthly_slots_left = intval(get_setting('real_estate_slots_left', '5'));
-
 // Page Specific SEO Configurations
 $page_seo = [
-    'title' => 'Professional Real Estate Website for Agents, Brokers & Builders | WebFalx',
-    'description' => 'Turn your property listings into a lead-generating real estate website. Integrated with WhatsApp, lead forms, property cards and Google maps.',
+    'title' => 'Real Estate Website & 1 Month FREE Social Media | WebFalx Special Offer',
+    'description' => 'Give property buyers one professional place to explore your projects, images, pricing, and amenities with WhatsApp enquiries. Plus 1 month free social media.',
     'canonical' => BASE_URL . 'realestateoffer'
 ];
 
@@ -139,6 +131,14 @@ require_once __DIR__ . '/includes/header.php';
         font-weight: 800;
     }
 
+    .re-gradient-free-highlight {
+        background: linear-gradient(135deg, #38bdf8 0%, #c084fc 50%, #06b6d4 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 900;
+    }
+
     .re-badge {
         display: inline-flex;
         align-items: center;
@@ -152,23 +152,11 @@ require_once __DIR__ . '/includes/header.php';
         font-weight: 700;
         text-transform: uppercase;
         margin-bottom: 0.75rem;
-    }
-
-    .re-slots-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(245, 158, 11, 0.12);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        color: #fcd34d;
-        padding: 4px 12px;
-        border-radius: var(--radius-sm);
-        font-size: 0.8rem;
-        font-weight: 700;
+        white-space: nowrap;
     }
 
     .re-section {
-        padding: 3.5rem 0;
+        padding: 3.25rem 0;
     }
 
     /* Primary CTA Button */
@@ -177,8 +165,8 @@ require_once __DIR__ . '/includes/header.php';
         color: #ffffff;
         font-family: var(--font-heading);
         font-weight: 700;
-        padding: 1rem 2.2rem;
-        font-size: 1.05rem;
+        padding: 1.1rem 2.5rem;
+        font-size: 1.1rem;
         border-radius: var(--radius-full);
         display: inline-flex;
         align-items: center;
@@ -188,10 +176,17 @@ require_once __DIR__ . '/includes/header.php';
         transition: transform var(--transition-fast), box-shadow var(--transition-fast);
         border: none;
         cursor: pointer;
+        animation: pulseCTA 2.5s infinite;
+        white-space: nowrap;
     }
     .btn-re-cta:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(6, 182, 212, 0.5);
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 8px 30px rgba(6, 182, 212, 0.6);
+    }
+
+    @keyframes pulseCTA {
+        0%, 100% { box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4); }
+        50% { box-shadow: 0 8px 32px rgba(6, 182, 212, 0.6); }
     }
 
     /* Glass Cards */
@@ -203,45 +198,18 @@ require_once __DIR__ . '/includes/header.php';
         transition: transform var(--transition-fast), border-color var(--transition-fast);
     }
     .re-card:hover {
-        transform: translateY(-4px);
+        transform: translateY(-3px);
         border-color: rgba(6, 182, 212, 0.35);
     }
 
-    /* Simulated Property Listing Card */
-    .prop-mockup-card {
-        background: #1e293b;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
-    }
-    .prop-img-header {
-        height: 140px;
-        background: linear-gradient(135deg, #1e3a8a, #0f172a);
-        position: relative;
-        display: flex;
-        align-items: flex-end;
-        padding: 10px;
-    }
-    .prop-tag-featured {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        background: var(--color-accent);
-        color: #0f172a;
-        font-size: 0.65rem;
-        font-weight: 800;
-        padding: 2px 8px;
-        border-radius: 4px;
-        text-transform: uppercase;
-    }
-    .prop-price-tag {
-        background: rgba(15, 23, 42, 0.85);
-        color: #38bdf8;
-        font-size: 0.85rem;
-        font-weight: 800;
-        padding: 3px 8px;
-        border-radius: 4px;
+    /* Hero Free Bonus Card */
+    .hero-bonus-card {
+        background: linear-gradient(145deg, rgba(88, 28, 135, 0.3) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border: 1px solid rgba(168, 85, 247, 0.45);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        box-shadow: 0 10px 30px rgba(168, 85, 247, 0.15);
+        margin: 1rem 0;
     }
 
     /* Lead Form Card */
@@ -267,27 +235,27 @@ require_once __DIR__ . '/includes/header.php';
         border-color: var(--color-accent);
     }
 
-    /* Timeline step box */
-    .re-step-box {
+    /* Journey Timeline Step */
+    .journey-step-card {
         background: #1e293b;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: var(--radius-md);
-        padding: 1.5rem 1.25rem;
-        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        position: relative;
     }
-    .re-step-num {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--gradient-hero);
-        color: #fff;
-        font-family: var(--font-heading);
-        font-size: 1.1rem;
-        font-weight: 800;
-        display: flex;
+
+    /* Feature Callout Tag */
+    .showroom-tag {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(6, 182, 212, 0.4);
+        border-radius: var(--radius-full);
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        color: #f1f5f9;
+        font-weight: 700;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        margin: 0 auto 0.75rem auto;
+        gap: 6px;
     }
 
     /* Mobile Sticky Bar */
@@ -307,403 +275,527 @@ require_once __DIR__ . '/includes/header.php';
 
     @media (max-width: 768px) {
         .re-mobile-sticky { display: block; }
-        .re-section { padding: 2.25rem 0; }
+        .re-section { padding: 2rem 0; }
         .re-form-card { padding: 1.25rem; }
-        body { padding-bottom: 60px; }
+        body { padding-bottom: 65px; }
+        .hero-bonus-grid { grid-template-columns: 1fr !important; }
+        .comparison-grid { grid-template-columns: 1fr !important; }
     }
 </style>
 
 <div class="offer-page-wrapper">
 
     <!-- ========================================================================= -->
-    <!-- 1. HERO — ABOVE THE FOLD -->
+    <!-- 1. ABOVE-THE-FOLD HERO: REAL ESTATE HOOK & FREE SOCIAL MEDIA BONUS -->
     <!-- ========================================================================= -->
-    <section class="re-section" style="padding-top: 2rem; padding-bottom: 2.5rem;">
+    <section class="re-section" style="padding-top: 1.5rem; padding-bottom: 2.5rem;">
         <div class="container">
+            
             <div class="grid grid-2" style="align-items: center; gap: 2.5rem;">
                 
-                <!-- Left Hero Column -->
+                <!-- Left Column: Problem-Driven Hook + Bonus + CTA -->
                 <div>
+                    <!-- Campaign Badge -->
                     <div class="re-badge">
-                        🔥 SPECIAL OFFER FOR REAL ESTATE BUSINESSES
+                        ⚡ LIMITED-TIME REAL ESTATE OFFER
                     </div>
 
-                    <h1 style="font-size: clamp(2.2rem, 4.5vw, 3.3rem); line-height: 1.15; font-weight: 800; margin-bottom: 1rem;">
-                        Turn Your <span class="re-gradient-text">Property Listings</span> Into a Lead-Generating Website
+                    <!-- Main Headline: Real Problem Hook -->
+                    <h1 style="font-size: clamp(2.1rem, 4.2vw, 3.2rem); line-height: 1.15; font-weight: 800; margin-bottom: 0.75rem;">
+                        Are Your Property Buyers Still Asking for Everything on WhatsApp?
                     </h1>
 
-                    <p style="font-size: 1.05rem; line-height: 1.6; color: var(--color-text-secondary-dark); margin-bottom: 1.25rem;">
-                        Get a professional real estate website that showcases your properties, builds buyer trust and makes it easy for prospects to enquire on <strong style="color:#ffffff;">WhatsApp</strong> or through your website.
-                    </p>
-
-                    <div style="margin-bottom: 1.5rem;">
-                        <div class="re-slots-tag">
-                            <span>⚡ LIMITED CAMPAIGN SLOTS</span>
-                            <span style="color: #ffffff;">• Only <?php echo $monthly_slots_left; ?> real estate businesses accepted this month</span>
-                        </div>
+                    <!-- Second Supporting Line -->
+                    <div style="font-size: clamp(1.2rem, 2.5vw, 1.5rem); font-weight: 800; color: #38bdf8; margin-bottom: 0.85rem; font-family: var(--font-heading);">
+                        Give Buyers One Place to Explore Your Properties.
                     </div>
 
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-                        <a href="#lead-form" class="btn-re-cta">
-                            GET MY REAL ESTATE WEBSITE →
-                        </a>
-                        <span style="font-size: 0.85rem; color: #94a3b8;">
-                            Free 15-minute website strategy call
+                    <!-- Supporting Copy -->
+                    <p style="font-size: 1rem; line-height: 1.55; color: var(--color-text-secondary-dark); margin-bottom: 1rem;">
+                        Showcase your projects, images, locations, pricing, and complete property details in one professional website — with direct enquiry options for buyers.
+                    </p>
+
+                    <!-- Free Social Media Offer Introduction -->
+                    <div style="background: rgba(168, 85, 247, 0.15); border: 1px dashed rgba(168, 85, 247, 0.45); border-radius: var(--radius-sm); padding: 8px 14px; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.82rem; color: #f3e8ff; font-weight: 700;">PLUS: GET <strong style="color: #38bdf8;">1 MONTH FREE</strong> SOCIAL MEDIA MANAGEMENT</span>
+                        <span style="font-size: 0.78rem; color: #cbd5e1; text-decoration: line-through;">₹15,000/mo value</span>
+                        <span style="background: #a855f7; color: #ffffff; font-size: 0.75rem; font-weight: 900; padding: 2px 8px; border-radius: 4px;">
+                            → ₹0 FIRST MONTH
                         </span>
                     </div>
 
-                    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: #cbd5e1; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);">
-                        <span>✓ Showcase unlimited properties</span>
-                        <span>✓ Direct WhatsApp enquiries</span>
-                        <span>✓ 7-day launch turnaround</span>
-                    </div>
-                </div>
-
-                <!-- Right Real Estate Mockup Preview -->
-                <div>
-                    <div style="background: #1e293b; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.6);">
-                        <div style="background: #0f172a; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                            <div style="display: flex; gap: 6px;">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></span>
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span>
-                            </div>
-                            <span style="background: rgba(255,255,255,0.06); border-radius: 4px; padding: 2px 10px; font-size: 0.7rem; color: #94a3b8;">yourrealestate.com/properties</span>
-                            <span style="font-size: 0.65rem; color: #10b981; font-weight: 700;">● Live Preview</span>
+                    <!-- Psychological Statement -->
+                    <div style="margin-bottom: 1.25rem;">
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #ffffff; line-height: 1.4;">
+                            Look professional online. Showcase your properties. Get more enquiries.
                         </div>
+                        <div style="font-size: 0.82rem; color: #94a3b8;">
+                            One website. One month of content. One stronger digital presence.
+                        </div>
+                    </div>
 
-                        <div style="padding: 1.25rem; background: #0f172a;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                                <strong style="font-size: 0.85rem; color: #fff;">ROYAL REALTY<span style="color:var(--color-accent)">.</span></strong>
-                                <span style="background: rgba(6,182,212,0.15); color:var(--color-accent); font-size:0.65rem; padding:3px 8px; border-radius:4px; font-weight:700;">Verified Listings</span>
-                            </div>
-
-                            <!-- Mini Property Cards -->
-                            <div class="grid grid-2" style="gap: 10px;">
-                                <div class="prop-mockup-card">
-                                    <div class="prop-img-header" style="background: linear-gradient(135deg, #1e3a8a, #065f46);">
-                                        <span class="prop-tag-featured">Villa</span>
-                                        <span class="prop-price-tag">$480,000</span>
-                                    </div>
-                                    <div style="padding: 8px 10px;">
-                                        <div style="font-size: 0.8rem; font-weight: 700; color: #fff;">Palm Grove Residency</div>
-                                        <div style="font-size: 0.68rem; color: #94a3b8;">📍 Prime Sector 45 • 4 BHK</div>
-                                        <div style="margin-top: 6px; display: flex; gap: 4px;">
-                                            <span style="background: #10b981; color:#fff; font-size:0.6rem; padding:2px 6px; border-radius:3px; font-weight:700;">WhatsApp Enquiry</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="prop-mockup-card">
-                                    <div class="prop-img-header" style="background: linear-gradient(135deg, #581c87, #1e293b);">
-                                        <span class="prop-tag-featured" style="background:#a855f7; color:#fff;">Apartment</span>
-                                        <span class="prop-price-tag">$220,000</span>
-                                    </div>
-                                    <div style="padding: 8px 10px;">
-                                        <div style="font-size: 0.8rem; font-weight: 700; color: #fff;">Horizon Heights 3BHK</div>
-                                        <div style="font-size: 0.68rem; color: #94a3b8;">📍 Downtown View • 1,650 sq.ft</div>
-                                        <div style="margin-top: 6px; display: flex; gap: 4px;">
-                                            <span style="background: #10b981; color:#fff; font-size:0.6rem; padding:2px 6px; border-radius:3px; font-weight:700;">WhatsApp Enquiry</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <!-- Primary CTA -->
+                    <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
+                        <a href="#lead-form" class="btn-re-cta">
+                            CLAIM MY FREE MONTH →
+                        </a>
+                        <span style="font-size: 0.8rem; color: #cbd5e1;">
+                            Get your real estate website + free social media growth
+                        </span>
+                        <div style="font-size: 0.75rem; color: #fca5a5; margin-top: 2px;">
+                            ⚡ Limited campaign availability • Free social media management available with website projects.
                         </div>
                     </div>
                 </div>
 
+                <!-- Right Column: Real Estate Website Preview Mockup -->
+                <div class="re-hero-mockup-container" style="position: relative;">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.75rem; color: #94a3b8;">
+                        <span style="font-weight: 700; color: var(--color-accent); letter-spacing: 1px; text-transform: uppercase;">⚡ 24/7 PROPERTY SHOWROOM</span>
+                        <span style="color: #cbd5e1; font-size: 0.75rem;">Your buyers see this</span>
+                    </div>
+
+                    <!-- Desktop Browser Frame -->
+                    <div class="re-desktop-browser" style="background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(6, 182, 212, 0.15); position: relative;">
+                        
+                        <!-- Browser Window Titlebar -->
+                        <div style="background: #1e293b; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <span style="width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block;"></span>
+                                <span style="width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; display: inline-block;"></span>
+                                <span style="width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; padding: 2px 14px; font-size: 0.7rem; color: #94a3b8; display: flex; align-items: center; gap: 6px; max-width: 220px; width: 100%; justify-content: center;">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                <span>yourdeveloperbrand.com</span>
+                            </div>
+                            <span style="font-size: 0.65rem; color: #10b981; font-weight: 700; display: flex; align-items: center; gap: 4px;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span> Live Preview
+                            </span>
+                        </div>
+
+                        <!-- Real Estate Website Content Canvas -->
+                        <div style="background: #0b1120; font-size: 0.8rem; color: #f8fafc;">
+                            
+                            <!-- Real Estate Site Top Navigation -->
+                            <div style="padding: 10px 16px; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <span style="width: 18px; height: 18px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 900; color: #0f172a;">P</span>
+                                    <strong style="font-size: 0.85rem; font-family: var(--font-heading); letter-spacing: 0.5px; color: #ffffff;">PRIME DEVELOPERS<span style="color: var(--color-accent);">.</span></strong>
+                                </div>
+                                <div style="display: flex; gap: 10px; font-size: 0.68rem; color: #cbd5e1; font-weight: 500;">
+                                    <span style="color: #38bdf8;">Projects</span>
+                                    <span>Villas</span>
+                                    <span>Plots</span>
+                                    <span>Contact</span>
+                                </div>
+                                <span style="background: var(--gradient-hero); color: #ffffff; font-size: 0.62rem; font-weight: 700; padding: 4px 8px; border-radius: 4px;">Book Visit</span>
+                            </div>
+
+                            <!-- Real Estate Site Hero with Architectural Photography -->
+                            <div style="position: relative; height: 150px; background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; padding: 14px 18px;">
+                                <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 17, 32, 0.92) 0%, rgba(11, 17, 32, 0.7) 60%, rgba(11, 17, 32, 0.3) 100%);"></div>
+                                
+                                <div style="position: relative; z-index: 2; max-width: 300px;">
+                                    <span style="background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(6, 182, 212, 0.4); color: #38bdf8; font-size: 0.58rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                                        ✨ Complete Project Details
+                                    </span>
+                                    <h4 style="font-size: 1.05rem; line-height: 1.2; color: #ffffff; margin: 0 0 4px 0; font-family: var(--font-heading); font-weight: 800;">
+                                        Luxury 3 &amp; 4 BHK Township
+                                    </h4>
+                                    <p style="font-size: 0.65rem; color: #cbd5e1; margin: 0 0 8px 0; line-height: 1.3;">
+                                        Photos, floor plans, pricing &amp; amenities in one place.
+                                    </p>
+                                    <div style="display: flex; gap: 6px;">
+                                        <span style="background: #2563eb; color: #ffffff; font-size: 0.62rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;">View Projects</span>
+                                        <span style="background: rgba(255, 255, 255, 0.12); color: #ffffff; font-size: 0.62rem; font-weight: 600; padding: 3px 6px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.2);">Instant Brochure</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Featured Properties Header -->
+                            <div style="padding: 10px 14px 6px 14px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="font-size: 0.8rem; font-weight: 700; color: #ffffff; font-family: var(--font-heading);">Ongoing &amp; Ready Projects</div>
+                                <span style="font-size: 0.65rem; color: #38bdf8; font-weight: 600;">View All →</span>
+                            </div>
+
+                            <!-- 3 Realistic Property Cards Grid -->
+                            <div style="padding: 0 12px 12px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                                
+                                <!-- Card 1: Modern Villa -->
+                                <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;">
+                                    <div style="height: 65px; background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80'); background-size: cover; background-position: center; position: relative; padding: 4px 6px; display: flex; justify-content: space-between; align-items: flex-start;">
+                                        <span style="background: #2563eb; color: #ffffff; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 2px;">VILLA</span>
+                                        <span style="background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 0.6rem; font-weight: 800; padding: 1px 4px; border-radius: 2px;">₹1.85 Cr</span>
+                                    </div>
+                                    <div style="padding: 6px 4px; display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1;">
+                                        <div>
+                                            <div style="font-size: 0.68rem; font-weight: 700; color: #ffffff; line-height: 1.1;">Emerald Villas</div>
+                                            <div style="font-size: 0.56rem; color: #94a3b8; margin: 1px 0 3px 0;">📍 Indore, MP</div>
+                                        </div>
+                                        <div style="display: flex; gap: 2px; margin-top: 4px;">
+                                            <span style="background: rgba(255,255,255,0.08); color: #ffffff; font-size: 0.52rem; font-weight: 600; padding: 2px 4px; border-radius: 2px; flex-grow: 1; text-align: center;">Details</span>
+                                            <span style="background: #10b981; color: #ffffff; font-size: 0.52rem; font-weight: 700; padding: 2px 4px; border-radius: 2px;">💬 WhatsApp</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 2: Skyline Residences -->
+                                <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;">
+                                    <div style="height: 65px; background-image: url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80'); background-size: cover; background-position: center; position: relative; padding: 4px 6px; display: flex; justify-content: space-between; align-items: flex-start;">
+                                        <span style="background: #a855f7; color: #ffffff; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 2px;">3 BHK</span>
+                                        <span style="background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 0.6rem; font-weight: 800; padding: 1px 4px; border-radius: 2px;">₹92 Lakh</span>
+                                    </div>
+                                    <div style="padding: 6px 4px; display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1;">
+                                        <div>
+                                            <div style="font-size: 0.68rem; font-weight: 700; color: #ffffff; line-height: 1.1;">Skyline Heights</div>
+                                            <div style="font-size: 0.56rem; color: #94a3b8; margin: 1px 0 3px 0;">📍 Indore, MP</div>
+                                        </div>
+                                        <div style="display: flex; gap: 2px; margin-top: 4px;">
+                                            <span style="background: rgba(255,255,255,0.08); color: #ffffff; font-size: 0.52rem; font-weight: 600; padding: 2px 4px; border-radius: 2px; flex-grow: 1; text-align: center;">Details</span>
+                                            <span style="background: #10b981; color: #ffffff; font-size: 0.52rem; font-weight: 700; padding: 2px 4px; border-radius: 2px;">💬 WhatsApp</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 3: Premium Residence -->
+                                <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;">
+                                    <div style="height: 65px; background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=400&q=80'); background-size: cover; background-position: center; position: relative; padding: 4px 6px; display: flex; justify-content: space-between; align-items: flex-start;">
+                                        <span style="background: #06b6d4; color: #0f172a; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 2px;">PLOTS</span>
+                                        <span style="background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 0.6rem; font-weight: 800; padding: 1px 4px; border-radius: 2px;">₹1.25 Cr</span>
+                                    </div>
+                                    <div style="padding: 6px 4px; display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1;">
+                                        <div>
+                                            <div style="font-size: 0.68rem; font-weight: 700; color: #ffffff; line-height: 1.1;">Prime Plots</div>
+                                            <div style="font-size: 0.56rem; color: #94a3b8; margin: 1px 0 3px 0;">📍 Indore, MP</div>
+                                        </div>
+                                        <div style="display: flex; gap: 2px; margin-top: 4px;">
+                                            <span style="background: rgba(255,255,255,0.08); color: #ffffff; font-size: 0.52rem; font-weight: 600; padding: 2px 4px; border-radius: 2px; flex-grow: 1; text-align: center;">Details</span>
+                                            <span style="background: #10b981; color: #ffffff; font-size: 0.52rem; font-weight: 700; padding: 2px 4px; border-radius: 2px;">💬 WhatsApp</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Lead Generation Conversion Banner inside Browser -->
+                            <div style="margin: 0 12px 10px 12px; background: linear-gradient(135deg, rgba(37, 99, 235, 0.2) 0%, rgba(124, 58, 237, 0.2) 100%); border: 1px dashed rgba(6, 182, 212, 0.4); border-radius: 6px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 0.68rem; font-weight: 700; color: #ffffff;">Want a custom site visit?</div>
+                                    <div style="font-size: 0.58rem; color: #94a3b8;">Our sales desk will guide you.</div>
+                                </div>
+                                <span style="background: var(--color-accent); color: #0f172a; font-size: 0.6rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; white-space: nowrap;">Request Callback</span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Overlapping Smartphone Mockup -->
+                    <div class="re-phone-preview" style="position: absolute; bottom: -15px; right: -10px; width: 145px; background: #0f172a; border: 3px solid rgba(6, 182, 212, 0.4); border-radius: 18px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8); padding: 5px; z-index: 10;">
+                        <div style="width: 28px; height: 3px; background: rgba(255, 255, 255, 0.3); border-radius: 2px; margin: 0 auto 5px auto;"></div>
+                        
+                        <div style="background: #1e293b; border-radius: 10px; overflow: hidden; font-size: 0.6rem;">
+                            <div style="background: #0f172a; padding: 3px 5px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <span style="font-weight: 800; color: #fff; font-size: 0.55rem;">PRIME DEV.</span>
+                                <span style="color: var(--color-accent); font-size: 0.55rem;">☰</span>
+                            </div>
+                            <div style="height: 40px; background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=300&q=80'); background-size: cover; background-position: center; position: relative; display: flex; align-items: center; padding: 3px;">
+                                <div style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.65);"></div>
+                                <span style="position: relative; z-index: 2; font-weight: 800; color: #fff; font-size: 0.5rem;">Township in Indore</span>
+                            </div>
+                            <div style="padding: 4px;">
+                                <div style="font-weight: 700; color: #38bdf8; font-size: 0.6rem;">₹1.85 Cr</div>
+                                <div style="font-weight: 600; color: #fff; font-size: 0.52rem;">Emerald Villas 4BHK</div>
+                                <div style="background: #10b981; color: #fff; text-align: center; padding: 3px; border-radius: 3px; font-weight: 800; font-size: 0.52rem; margin-top: 3px;">
+                                    💬 WhatsApp
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
             </div>
+
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 2. PAIN POINT SECTION -->
+    <!-- 2. THE PROBLEM: BUYER JOURNEY FRICTION -->
     <!-- ========================================================================= -->
     <section class="re-section" style="background: #090e1a; border-top: var(--border-glass); border-bottom: var(--border-glass);">
-        <div class="container" style="max-width: 860px; text-align: center;">
-            <span class="re-badge" style="background: rgba(239,68,68,0.1); color:#fca5a5;">COMMON FRUSTRATION</span>
-            <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin: 0.5rem 0 1rem 0;">
-                Still Depending Only on WhatsApp &amp; Property Portals?
-            </h2>
-
-            <div class="grid grid-3" style="gap: 1rem; margin: 1.5rem 0 2rem 0; text-align: left;">
-                <div class="re-card" style="border-left: 3px solid #ef4444;">
-                    <div style="font-size: 1.2rem; margin-bottom: 4px;">❌</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Scattered Listings</strong>
-                    <p style="font-size: 0.82rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Property photos get lost in endless WhatsApp chats and story updates after 24 hours.</p>
-                </div>
-
-                <div class="re-card" style="border-left: 3px solid #ef4444;">
-                    <div style="font-size: 1.2rem; margin-bottom: 4px;">❌</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Difficult Browsing</strong>
-                    <p style="font-size: 0.82rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">High-budget buyers can't easily filter by budget, location, and property type.</p>
-                </div>
-
-                <div class="re-card" style="border-left: 3px solid #ef4444;">
-                    <div style="font-size: 1.2rem; margin-bottom: 4px;">❌</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">No Digital Home</strong>
-                    <p style="font-size: 0.82rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Without your own website, you lose brand credibility when clients search your name on Google.</p>
-                </div>
-            </div>
-
-            <div style="font-size: 1.15rem; font-weight: 700; color: var(--color-accent);">
-                ✨ Give Your Properties a Professional Digital Home.
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 3. WHAT YOU GET (6 Real Estate Features + Badges) -->
-    <!-- ========================================================================= -->
-    <section class="re-section">
-        <div class="container">
-            <div style="text-align: center; max-width: 700px; margin: 0 auto 2.5rem auto;">
-                <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">COMPLETE CAPABILITY</span>
-                <h2 style="font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin: 0.35rem 0 0.5rem 0;">
-                    Everything Your Real Estate Business Needs Online
-                </h2>
-            </div>
-
-            <!-- 6 Feature Cards -->
-            <div class="grid grid-3" style="gap: 1.25rem; margin-bottom: 1.75rem;">
-                <div class="re-card">
-                    <div style="font-size: 1.6rem; margin-bottom: 6px;">🏠</div>
-                    <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 4px;">Property Listings</h3>
-                    <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Show available apartments, villas, plots, and commercial spaces with photos, pricing, and key details.</p>
-                </div>
-
-                <div class="re-card">
-                    <div style="font-size: 1.6rem; margin-bottom: 6px;">📍</div>
-                    <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 4px;">Location &amp; Maps</h3>
-                    <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Interactive Google Maps integration to help buyers understand nearby landmarks and connectivity.</p>
-                </div>
-
-                <div class="re-card">
-                    <div style="font-size: 1.6rem; margin-bottom: 6px;">📱</div>
-                    <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 4px;">WhatsApp Integration</h3>
-                    <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Pre-filled WhatsApp enquiry buttons on every property card so prospects reach out with one tap.</p>
-                </div>
-
-                <div class="re-card">
-                    <div style="font-size: 1.6rem; margin-bottom: 6px;">📩</div>
-                    <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 4px;">Lead Enquiry Forms</h3>
-                    <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Capture verified buyer and seller contact details directly into your database for fast followup.</p>
-                </div>
-
-                <div class="re-card">
-                    <div style="font-size: 1.6rem; margin-bottom: 6px;">🖼</div>
-                    <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 4px;">Property Gallery</h3>
-                    <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">High-resolution image sliders and floor-plan showcases engineered for mobile viewing.</p>
-                </div>
-
-                <div class="re-card">
-                    <div style="font-size: 1.6rem; margin-bottom: 6px;">📞</div>
-                    <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 4px;">Click-to-Call</h3>
-                    <p style="font-size: 0.85rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Direct instant phone dialing buttons placed strategically across all listing headers.</p>
-                </div>
-            </div>
-
-            <!-- Compact Benefits Bar -->
-            <div style="background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-sm); padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 0.85rem; color: #38bdf8; font-weight: 600;">
-                <span>✓ Mobile Responsive</span> • 
-                <span>✓ SEO-Ready</span> • 
-                <span>✓ Fast Loading</span> • 
-                <span>✓ Easy Content Management</span> • 
-                <span>✓ Professional Design</span> • 
-                <span>✓ Lead Generation Focused</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 4. PROPERTY WEBSITE VISUAL DEMONSTRATION -->
-    <!-- ========================================================================= -->
-    <section class="re-section" style="background: #090e1a; border-top: var(--border-glass); border-bottom: var(--border-glass);">
-        <div class="container">
-            <div style="text-align: center; max-width: 700px; margin: 0 auto 2.5rem auto;">
-                <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">INTERACTIVE ARCHITECTURE</span>
-                <h2 style="font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin: 0.35rem 0 0.5rem 0;">
-                    What Your Real Estate Website Looks Like
+        <div class="container" style="max-width: 920px;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <span class="re-badge" style="background: rgba(239,68,68,0.1); color:#fca5a5;">THE REAL-WORLD PROBLEM</span>
+                <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.3rem); margin: 0.5rem 0 0.5rem 0;">
+                    Imagine a Buyer Finds Your Property on Google...
                 </h2>
                 <p style="color: var(--color-text-secondary-dark); font-size: 0.95rem;">
-                    Every property gets its own dedicated presentation page optimized for buyer conversions.
+                    Here is what happens when your project details are scattered across chats:
                 </p>
             </div>
 
-            <div class="grid grid-2" style="gap: 1.5rem; align-items: stretch;">
-                
-                <!-- Component 1: Property Listing View -->
-                <div class="re-card" style="padding: 1.25rem;">
-                    <div style="font-size: 0.75rem; color: var(--color-accent); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">01. MULTI-LISTING CATALOG VIEW</div>
-                    <div style="background: #0f172a; border-radius: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.06);">
-                        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-                            <span style="background: var(--color-primary); color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px;">All Properties</span>
-                            <span style="background: rgba(255,255,255,0.05); color: #94a3b8; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px;">Residential</span>
-                            <span style="background: rgba(255,255,255,0.05); color: #94a3b8; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px;">Commercial</span>
-                            <span style="background: rgba(255,255,255,0.05); color: #94a3b8; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px;">Plots</span>
-                        </div>
-                        <div class="prop-mockup-card">
-                            <div class="prop-img-header" style="height: 110px; background: linear-gradient(135deg, #1e3a8a, #0369a1);">
-                                <span class="prop-price-tag">$350,000</span>
-                            </div>
-                            <div style="padding: 10px;">
-                                <strong style="font-size: 0.85rem; color: #fff; display: block;">Emerald Grand Luxury 3BHK</strong>
-                                <span style="font-size: 0.75rem; color: #94a3b8;">📍 Prime Ring Road • 1,920 sq.ft</span>
-                                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                                    <span style="background: rgba(6,182,212,0.15); color: var(--color-accent); font-size: 0.65rem; padding: 3px 8px; border-radius: 3px; font-weight: 700;">View Details</span>
-                                    <span style="background: #10b981; color: #fff; font-size: 0.65rem; padding: 3px 8px; border-radius: 3px; font-weight: 700;">WhatsApp</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Realistic Buyer Journey Timeline -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 2rem;">
+                <div class="journey-step-card">
+                    <span style="color: #38bdf8; font-weight: 800; font-size: 0.8rem;">STEP 1</span>
+                    <strong style="color: #fff; display: block; font-size: 0.9rem; margin: 4px 0 2px 0;">They find your property</strong>
+                    <p style="font-size: 0.78rem; color: #94a3b8; margin: 0;">Buyer discovers your project online or via reference.</p>
                 </div>
 
-                <!-- Component 2: Dedicated Property Detail View -->
-                <div class="re-card" style="padding: 1.25rem;">
-                    <div style="font-size: 0.75rem; color: var(--color-accent); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">02. DEDICATED PROPERTY DETAIL PAGE</div>
-                    <div style="background: #0f172a; border-radius: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.06);">
-                        <div style="height: 90px; background: linear-gradient(135deg, #312e81, #1e3a8a); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; font-weight: 700; margin-bottom: 8px;">
-                            HD Photo Gallery &amp; Virtual Tour
-                        </div>
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; text-align: center;">
-                            <div style="background: rgba(255,255,255,0.03); padding: 4px; border-radius: 4px; font-size: 0.65rem; color: #cbd5e1;">🛏 3 Bedrooms</div>
-                            <div style="background: rgba(255,255,255,0.03); padding: 4px; border-radius: 4px; font-size: 0.65rem; color: #cbd5e1;">🚿 3 Bathrooms</div>
-                            <div style="background: rgba(255,255,255,0.03); padding: 4px; border-radius: 4px; font-size: 0.65rem; color: #cbd5e1;">🚗 2 Parking</div>
-                        </div>
-                        <div style="background: rgba(16,185,129,0.12); border: 1px solid #10b981; border-radius: 4px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-size: 0.75rem; color: #fff; font-weight: 700;">Direct Agent Callback</span>
-                            <span style="background: #10b981; color:#fff; font-size: 0.65rem; padding: 3px 8px; border-radius: 3px; font-weight: 700;">Enquire Now</span>
-                        </div>
-                    </div>
+                <div class="journey-step-card">
+                    <span style="color: #38bdf8; font-weight: 800; font-size: 0.8rem;">STEP 2</span>
+                    <strong style="color: #fff; display: block; font-size: 0.9rem; margin: 4px 0 2px 0;">They want full details</strong>
+                    <p style="font-size: 0.78rem; color: #94a3b8; margin: 0;">They want photos, pricing, layout, and exact location.</p>
                 </div>
 
+                <div class="journey-step-card" style="border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.05);">
+                    <span style="color: #fca5a5; font-weight: 800; font-size: 0.8rem;">STEP 3</span>
+                    <strong style="color: #fff; display: block; font-size: 0.9rem; margin: 4px 0 2px 0;">Cannot find in one place</strong>
+                    <p style="font-size: 0.78rem; color: #cbd5e1; margin: 0;">No official website to view the complete inventory.</p>
+                </div>
+
+                <div class="journey-step-card" style="border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.05);">
+                    <span style="color: #fca5a5; font-weight: 800; font-size: 0.8rem;">STEP 4</span>
+                    <strong style="color: #fff; display: block; font-size: 0.9rem; margin: 4px 0 2px 0;">Message &amp; wait on chat</strong>
+                    <p style="font-size: 0.78rem; color: #cbd5e1; margin: 0;">They have to ask repeated questions on WhatsApp.</p>
+                </div>
+
+                <div class="journey-step-card" style="border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.08);">
+                    <span style="color: #ef4444; font-weight: 800; font-size: 0.8rem;">STEP 5</span>
+                    <strong style="color: #fca5a5; display: block; font-size: 0.9rem; margin: 4px 0 2px 0;">They compare competitors</strong>
+                    <p style="font-size: 0.78rem; color: #cbd5e1; margin: 0;">Buyer loses interest and explores another developer.</p>
+                </div>
+            </div>
+
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
+                <h3 style="font-size: 1.15rem; color: #ffffff; margin: 0 0 4px 0;">
+                    "Every extra step gives the buyer another reason to look elsewhere."
+                </h3>
+                <p style="font-size: 0.85rem; color: #fca5a5; margin: 0;">
+                    Don't let high-budget property buyers slip away simply because your project details weren't easily accessible.
+                </p>
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 5. WHY A REAL ESTATE WEBSITE? (4 Benefits) -->
+    <!-- 3. THE SOLUTION: 24/7 PROPERTY SHOWROOM (ONE LINK) -->
     <!-- ========================================================================= -->
     <section class="re-section">
-        <div class="container" style="max-width: 880px;">
-            <div style="text-align: center; margin-bottom: 2.25rem;">
-                <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin-bottom: 0.5rem;">
-                    Your Properties Deserve More Than a WhatsApp Status
+        <div class="container" style="max-width: 900px;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">THE SOLUTION</span>
+                <h2 style="font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin: 0.35rem 0 0.5rem 0;">
+                    Put Your Entire Property Business in One Place.
                 </h2>
+                <p style="color: var(--color-text-secondary-dark); font-size: 1.05rem; margin: 0;">
+                    Your website becomes your <strong style="color: #38bdf8;">24/7 property showroom.</strong>
+                </p>
             </div>
 
-            <div class="grid grid-2" style="gap: 1.25rem;">
-                <div class="re-card">
-                    <div style="color: var(--color-accent); font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 4px;">BUILD TRUST</div>
-                    <p style="font-size: 0.88rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Look established and credible when high-net-worth buyers search your agency name on Google.</p>
+            <!-- Showroom Interactive Callouts Banner -->
+            <div style="background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); border: 1px solid rgba(6,182,212,0.3); border-radius: var(--radius-md); padding: 2rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 1.5rem;">
+                    <span class="showroom-tag">📍 Prime Locations</span>
+                    <span class="showroom-tag">📸 High-Res Images</span>
+                    <span class="showroom-tag">💰 Clear Pricing</span>
+                    <span class="showroom-tag">🏠 Project Details</span>
+                    <span class="showroom-tag">📋 Master Amenities</span>
+                    <span class="showroom-tag">📞 Direct Call</span>
+                    <span class="showroom-tag" style="border-color: #10b981; color: #a7f3d0;">💬 WhatsApp Enquiry</span>
                 </div>
 
-                <div class="re-card">
-                    <div style="color: var(--color-primary); font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 4px;">SHOWCASE PROPERTIES</div>
-                    <p style="font-size: 0.88rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Give every property its own clean, sharable link with photos, pricing, and exact specifications.</p>
+                <div style="text-align: center; max-width: 680px; margin: 0 auto;">
+                    <p style="font-size: 1.05rem; color: #cbd5e1; line-height: 1.6; margin: 0 0 1rem 0;">
+                        Instead of sending photos, prices, locations and project details one by one on WhatsApp, <strong style="color:#ffffff;">simply send your website link.</strong>
+                    </p>
+                    <div style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 800; color: var(--color-accent); letter-spacing: 0.5px;">
+                        "One Link. Everything They Need."
+                    </div>
                 </div>
+            </div>
 
-                <div class="re-card">
-                    <div style="color: #10b981; font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 4px;">GENERATE ENQUIRIES</div>
-                    <p style="font-size: 0.88rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Capture leads round-the-clock through automated web enquiry forms, WhatsApp, and phone calls.</p>
-                </div>
-
-                <div class="re-card">
-                    <div style="color: #c084fc; font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 4px;">OWN YOUR DIGITAL PRESENCE</div>
-                    <p style="font-size: 0.88rem; color: var(--color-text-secondary-dark); margin: 0; line-height: 1.5;">Stop depending completely on third-party property portals where competitors advertise right next to you.</p>
-                </div>
+            <div style="text-align: center;">
+                <a href="#lead-form" class="btn-re-cta">
+                    GET MY PROPERTY SHOWROOM WEBSITE →
+                </a>
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 6. PORTFOLIO / PROOF -->
+    <!-- 4. BEFORE VS AFTER COMPARISON -->
     <!-- ========================================================================= -->
     <section class="re-section" style="background: #090e1a; border-top: var(--border-glass); border-bottom: var(--border-glass);">
         <div class="container">
-            <div style="text-align: center; max-width: 700px; margin: 0 auto 2rem auto;">
-                <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">PROVEN ARCHITECTURES</span>
-                <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin-top: 0.35rem;">
-                    See What a Professional Property Website Can Look Like
-                </h2>
-            </div>
-
-            <div class="grid grid-3" style="gap: 1.25rem;">
-                <div class="re-card" style="padding: 0; overflow: hidden;">
-                    <div style="height: 140px; background: linear-gradient(135deg, #1e3a8a, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; color: #fff;">
-                        🏢 Commercial &amp; Retail Hub
-                    </div>
-                    <div style="padding: 1rem;">
-                        <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Apex Commercial Hub</strong>
-                        <p style="font-size: 0.8rem; color: var(--color-text-secondary-dark); margin: 0;">Multi-unit commercial property catalog with interactive floorplans and booking enquiry.</p>
-                    </div>
-                </div>
-
-                <div class="re-card" style="padding: 0; overflow: hidden;">
-                    <div style="height: 140px; background: linear-gradient(135deg, #065f46, #1e293b); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; color: #fff;">
-                        🏡 Luxury Residential Portal
-                    </div>
-                    <div style="padding: 1rem;">
-                        <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Horizon Heights Estate</strong>
-                        <p style="font-size: 0.8rem; color: var(--color-text-secondary-dark); margin: 0;">Residential property showcase featuring instant WhatsApp integration and Google Maps.</p>
-                    </div>
-                </div>
-
-                <div class="re-card" style="padding: 0; overflow: hidden;">
-                    <div style="height: 140px; background: linear-gradient(135deg, #581c87, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; color: #fff;">
-                        🏗 Developer &amp; Plots Showcase
-                    </div>
-                    <div style="padding: 1rem;">
-                        <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Prime City Developers</strong>
-                        <p style="font-size: 0.8rem; color: var(--color-text-secondary-dark); margin: 0;">Turnkey builder portfolio presenting ongoing construction phases and buyer brochures.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 7. TRUST / WHY WEBFALX (4 Compact Cards) -->
-    <!-- ========================================================================= -->
-    <section class="re-section">
-        <div class="container">
-            <div style="text-align: center; max-width: 650px; margin: 0 auto 2rem auto;">
+            <div style="text-align: center; max-width: 700px; margin: 0 auto 2.25rem auto;">
                 <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.2rem);">
-                    Why Real Estate Businesses Choose WebFalx
+                    Why Real Estate Businesses Make the Switch
                 </h2>
             </div>
 
-            <div class="grid grid-4" style="gap: 1rem;">
-                <div class="re-card" style="text-align: center; padding: 1.25rem;">
-                    <div style="font-size: 1.5rem; margin-bottom: 4px;">⚡</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block;">Fast Launch</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Get your website online quickly in 7 days.</span>
+            <div class="grid grid-2 comparison-grid" style="gap: 1.5rem; align-items: stretch;">
+                
+                <!-- LEFT: WITHOUT A WEBSITE -->
+                <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: var(--radius-md); padding: 1.75rem;">
+                    <div style="font-size: 0.8rem; color: #fca5a5; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.5rem;">
+                        WITHOUT A WEBSITE
+                    </div>
+                    <h3 style="font-size: 1.25rem; color: #ffffff; margin: 0 0 1.25rem 0;">
+                        Scattered &amp; Repetitive Follow-ups
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; color: #cbd5e1;">
+                        <div>❌ Repeated WhatsApp messages for basic questions</div>
+                        <div>❌ Manually sending photos and floor plans repeatedly</div>
+                        <div>❌ Repeating prices and configurations over and over</div>
+                        <div>❌ Explaining project amenities and specifications again</div>
+                        <div>❌ Buyer has to ask for location and landmark maps</div>
+                        <div>❌ Information scattered across chats and portals</div>
+                        <div>❌ Higher chance of buyer losing interest and exploring rivals</div>
+                    </div>
                 </div>
-                <div class="re-card" style="text-align: center; padding: 1.25rem;">
-                    <div style="font-size: 1.5rem; margin-bottom: 4px;">🎯</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block;">Lead-Focused</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Designed around enquiries, calls and WhatsApp.</span>
+
+                <!-- RIGHT: WITH YOUR OWN WEBSITE (Visually Dominant) -->
+                <div style="background: linear-gradient(145deg, rgba(37, 99, 235, 0.15) 0%, rgba(15, 23, 42, 0.95) 100%); border: 2px solid rgba(6, 182, 212, 0.5); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: 0 15px 40px rgba(6, 182, 212, 0.15);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">
+                            WITH YOUR OWN WEBSITE
+                        </span>
+                        <span style="background: #10b981; color: #ffffff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 4px;">RECOMMENDED</span>
+                    </div>
+                    <h3 style="font-size: 1.25rem; color: #ffffff; margin: 0 0 1.25rem 0;">
+                        One Professional Digital Asset
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; color: #f1f5f9;">
+                        <div>✓ <strong>One link for everything:</strong> Share entire project in 1 tap</div>
+                        <div>✓ <strong>Projects always available:</strong> 24/7 online inventory</div>
+                        <div>✓ <strong>Photos in one place:</strong> High-res photo &amp; video gallery</div>
+                        <div>✓ <strong>Pricing clearly displayed:</strong> Accurate pricing &amp; payment plans</div>
+                        <div>✓ <strong>Location immediately visible:</strong> Google map integration</div>
+                        <div>✓ <strong>Direct enquiry:</strong> Instant WhatsApp &amp; callback intake</div>
+                        <div>✓ <strong>Professional first impression:</strong> Build buyer trust immediately</div>
+                        <div>✓ <strong>Easier buyer decision:</strong> Faster sales conversions</div>
+                    </div>
                 </div>
-                <div class="re-card" style="text-align: center; padding: 1.25rem;">
-                    <div style="font-size: 1.5rem; margin-bottom: 4px;">🛠</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block;">We Handle All</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">You don't need any technical coding knowledge.</span>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 5. FREE 1-MONTH SOCIAL MEDIA BONUS (₹15,000 VALUE) -->
+    <!-- ========================================================================= -->
+    <section class="re-section">
+        <div class="container" style="max-width: 900px;">
+            <div style="text-align: center; margin-bottom: 1.75rem;">
+                <span class="re-badge" style="background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">
+                    🎁 FREE FOR 1 MONTH
+                </span>
+                <h2 style="font-size: clamp(1.7rem, 3.8vw, 2.4rem); margin: 0.35rem 0 0.5rem 0;">
+                    AND WE'LL HELP YOU LOOK ACTIVE ONLINE.
+                </h2>
+                <p style="color: var(--color-text-secondary-dark); font-size: 1rem; margin: 0;">
+                    Complete Business Growth &amp; Brand Building Package attached to your website build.
+                </p>
+            </div>
+
+            <div style="background: linear-gradient(145deg, rgba(88, 28, 135, 0.25) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(168, 85, 247, 0.45); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: 0 20px 50px rgba(168, 85, 247, 0.12);">
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff;">1 Month Social Media Management</div>
+                        <div style="font-size: 0.85rem; color: #cbd5e1;">Branded posts, reels, stories and active social engagement</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 0.9rem; color: #cbd5e1; text-decoration: line-through;">₹15,000/month value</span>
+                        <span style="background: #a855f7; color: #ffffff; font-size: 0.85rem; font-weight: 900; padding: 4px 12px; border-radius: 4px;">
+                            FREE — ₹0 FIRST MONTH
+                        </span>
+                    </div>
                 </div>
-                <div class="re-card" style="text-align: center; padding: 1.25rem;">
-                    <div style="font-size: 1.5rem; margin-bottom: 4px;">🛡</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block;">Post-Launch Support</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Full assistance and updates after launch.</span>
+
+                <!-- 11 Deliverables in 3 Columns / 2 Columns Mobile (All Editable HTML) -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 14px; font-size: 0.85rem; color: #f1f5f9; margin-bottom: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 20 Premium Posts</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 8 Static Posts</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 4 Carousel Posts</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 4 Infographic Reels</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 2 UGC Reels</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 2 Motion Graphics</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> 15 Stories</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> Monthly Strategic Calendar</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> Page Optimization</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> Content Planning</div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span style="color:#c084fc; font-weight:800;">✓</span> Monthly Reports</div>
+                </div>
+
+                <div style="text-align: center;">
+                    <a href="#lead-form" class="btn-re-cta">
+                        CLAIM MY FREE MONTH →
+                    </a>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 8. SIMPLE 3-STEP PROCESS -->
+    <!-- 6. WHAT YOUR REAL ESTATE WEBSITE INCLUDES & PREVIEW -->
     <!-- ========================================================================= -->
     <section class="re-section" style="background: #090e1a; border-top: var(--border-glass); border-bottom: var(--border-glass);">
+        <div class="container">
+            <div style="text-align: center; max-width: 700px; margin: 0 auto 2.25rem auto;">
+                <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">COMPLETE SPECIFICATION</span>
+                <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin: 0.35rem 0 0.5rem 0;">
+                    What Your Real Estate Website Includes
+                </h2>
+                <p style="color: var(--color-text-secondary-dark); font-size: 0.95rem;">
+                    Everything built around buyer clarity, trust, and fast enquiries.
+                </p>
+            </div>
+
+            <!-- Compact Feature Highlights -->
+            <div class="grid grid-3" style="gap: 1rem; margin-bottom: 2rem;">
+                <div class="re-card">
+                    <strong style="color:#38bdf8; display:block; margin-bottom:4px;">✓ Custom Real Estate Design</strong>
+                    <span style="font-size: 0.82rem; color: var(--color-text-secondary-dark);">Branded visual presentation for your agency or development firm.</span>
+                </div>
+                <div class="re-card">
+                    <strong style="color:#38bdf8; display:block; margin-bottom:4px;">✓ Project &amp; Listing Showcase</strong>
+                    <span style="font-size: 0.82rem; color: var(--color-text-secondary-dark);">Display apartments, villas, and plots with detailed specifications.</span>
+                </div>
+                <div class="re-card">
+                    <strong style="color:#38bdf8; display:block; margin-bottom:4px;">✓ High-Res Image Galleries</strong>
+                    <span style="font-size: 0.82rem; color: var(--color-text-secondary-dark);">Floor plans, virtual tours, and sample flat photography.</span>
+                </div>
+                <div class="re-card">
+                    <strong style="color:#38bdf8; display:block; margin-bottom:4px;">✓ Location &amp; Map Integration</strong>
+                    <span style="font-size: 0.82rem; color: var(--color-text-secondary-dark);">Interactive Google Maps to show connectivity and landmarks.</span>
+                </div>
+                <div class="re-card">
+                    <strong style="color:#38bdf8; display:block; margin-bottom:4px;">✓ WhatsApp Enquiry Button</strong>
+                    <span style="font-size: 0.82rem; color: var(--color-text-secondary-dark);">One-tap chat for instant buyer conversations.</span>
+                </div>
+                <div class="re-card">
+                    <strong style="color:#38bdf8; display:block; margin-bottom:4px;">✓ 30-Day Post-Launch Support</strong>
+                    <span style="font-size: 0.82rem; color: var(--color-text-secondary-dark);">Full technical assistance and updates after your website goes live.</span>
+                </div>
+            </div>
+
+            <!-- Preview Callout -->
+            <div style="background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-sm); padding: 12px 18px; text-align: center; font-size: 0.85rem; color: #cbd5e1;">
+                <span style="font-weight: 700; color: #38bdf8;">YOUR BUSINESS COULD LOOK LIKE THIS:</span> Mobile responsive • Fast loading • SEO-ready • Lead capture enabled
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 7. SIMPLE 3-STEP PROCESS -->
+    <!-- ========================================================================= -->
+    <section class="re-section">
         <div class="container" style="max-width: 860px;">
-            <div style="text-align: center; margin-bottom: 1.75rem;">
+            <div style="text-align: center; margin-bottom: 2rem;">
                 <h2 style="font-size: clamp(1.5rem, 3.5vw, 2rem);">
                     From Property Listings to Your Own Website in 3 Steps
                 </h2>
@@ -712,69 +804,32 @@ require_once __DIR__ . '/includes/header.php';
             <div class="grid grid-3" style="gap: 1rem;">
                 <div class="re-step-box">
                     <div class="re-step-num">01</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Submit Your Details</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Tell us about your real estate business.</span>
+                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Tell Us About Your Business</strong>
+                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Share your business, projects and requirements.</span>
                 </div>
                 <div class="re-step-box">
                     <div class="re-step-num">02</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">15-Min Strategy Call</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">We discuss your properties, branding &amp; pages.</span>
+                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">We Build Your Website</strong>
+                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">We design your real-estate website around your brand and properties.</span>
                 </div>
                 <div class="re-step-box">
                     <div class="re-step-num">03</div>
-                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Launch &amp; Start Enquiries</strong>
-                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Your website goes live with enquiry &amp; WhatsApp.</span>
+                    <strong style="color: #fff; font-size: 0.95rem; display: block; margin-bottom: 4px;">Launch &amp; Grow</strong>
+                    <span style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Go live and receive your FREE 1-month social media package.</span>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 9. REAL ESTATE OFFER (VALUE STACK) -->
+    <!-- 8. LEAD FORM — MAIN CONVERSION -->
     <!-- ========================================================================= -->
-    <section class="re-section">
-        <div class="container" style="max-width: 820px;">
-            <div style="background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); border: 1px solid rgba(6,182,212,0.35); border-radius: var(--radius-lg); padding: 2.25rem; text-align: center;">
-                <span style="font-size: 0.8rem; color: var(--color-accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">LIMITED ONBOARDING</span>
-                <h2 style="font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin: 0.35rem 0 1.25rem 0;">
-                    Launch Your Real Estate Website
-                </h2>
-
-                <div class="grid grid-2" style="text-align: left; gap: 8px 16px; margin-bottom: 1.75rem;">
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Professional Real Estate Website</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Click-to-Call Functionality</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Property Listing Pages</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Mobile Responsive Design</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Dedicated Property Detail Pages</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ SEO-Ready Google Structure</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ WhatsApp Instant Chat Integration</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Gallery &amp; Location Map Sections</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ Lead Enquiry Capture Forms</div>
-                    <div style="font-size: 0.9rem; color: #cbd5e1;">✓ 30-Day Post-Launch Support</div>
-                </div>
-
-                <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); padding: 8px 14px; display: inline-block; font-size: 0.85rem; color: #fca5a5; font-weight: 700; margin-bottom: 1.25rem;">
-                    🔥 LIMITED REAL ESTATE CAMPAIGN • Limited onboarding slots available this month.
-                </div>
-
-                <div>
-                    <a href="#lead-form" class="btn-re-cta">
-                        CLAIM MY REAL ESTATE WEBSITE →
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 10. LEAD FORM — MAIN CONVERSION -->
-    <!-- ========================================================================= -->
-    <section id="lead-form" class="re-section" style="scroll-margin-top: 60px; padding-bottom: 2rem;">
+    <section id="lead-form" class="re-section" style="background: #090e1a; border-top: var(--border-glass); border-bottom: var(--border-glass); scroll-margin-top: 60px;">
         <div class="container" style="max-width: 780px;">
 
             <?php if ($success_message): ?>
                 <div style="background: rgba(16,185,129,0.15); border: 1px solid #10b981; border-radius: var(--radius-sm); padding: 1.5rem; text-align: center; margin-bottom: 1.5rem;">
-                    <h3 style="color: #10b981; font-size: 1.3rem; margin-bottom: 0.35rem;">🎉 Website Plan Request Received!</h3>
+                    <h3 style="color: #10b981; font-size: 1.3rem; margin-bottom: 0.35rem;">🎉 Website Plan &amp; Free Month Reserved!</h3>
                     <p style="color: #ffffff; font-size: 0.95rem; margin: 0;"><?php echo esc($success_message); ?></p>
                 </div>
                 <!-- Meta Pixel Lead Event Trigger ONLY on genuine submission -->
@@ -796,12 +851,14 @@ require_once __DIR__ . '/includes/header.php';
 
             <div class="re-form-card">
                 <div style="text-align: center; margin-bottom: 1.5rem;">
-                    <div class="re-badge" style="margin-bottom: 0.5rem;">FREE CONSULTATION &amp; BLUEPRINT</div>
+                    <div class="re-badge" style="margin-bottom: 0.5rem; background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.35);">
+                        FREE CONSULTATION + 1-MONTH BONUS
+                    </div>
                     <h2 style="font-size: clamp(1.6rem, 4vw, 2.2rem); color: #fff; margin-bottom: 0.35rem;">
-                        Get Your Real Estate Website Plan
+                        Let's Build Your Property Business Online.
                     </h2>
                     <p style="color: var(--color-text-secondary-dark); font-size: 0.95rem; margin: 0;">
-                        Tell us about your business and we'll show you how your property website can be structured.
+                        Tell us a little about your business and we'll show you what your website could look like.
                     </p>
                 </div>
 
@@ -820,8 +877,8 @@ require_once __DIR__ . '/includes/header.php';
                             <input type="text" name="full_name" class="re-input" required placeholder="e.g. Rajesh Sharma" value="<?php echo esc_attr($_POST['full_name'] ?? ''); ?>">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Business / Agency Name *</label>
-                            <input type="text" name="business_name" class="re-input" required placeholder="e.g. Royal City Realty" value="<?php echo esc_attr($_POST['business_name'] ?? ''); ?>">
+                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Business / Developer Name *</label>
+                            <input type="text" name="business_name" class="re-input" required placeholder="e.g. Prime Developers" value="<?php echo esc_attr($_POST['business_name'] ?? ''); ?>">
                         </div>
                     </div>
 
@@ -832,60 +889,42 @@ require_once __DIR__ . '/includes/header.php';
                             <input type="tel" name="phone" class="re-input" required placeholder="e.g. +91 98765 43210" value="<?php echo esc_attr($_POST['phone'] ?? ''); ?>">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Email (Optional)</label>
-                            <input type="email" name="email" class="re-input" placeholder="e.g. rajesh@agency.com" value="<?php echo esc_attr($_POST['email'] ?? ''); ?>">
+                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Email Address</label>
+                            <input type="email" name="email" class="re-input" placeholder="e.g. rajesh@primedev.com" value="<?php echo esc_attr($_POST['email'] ?? ''); ?>">
                         </div>
                     </div>
 
-                    <!-- Row 3: City & Business Type -->
+                    <!-- Row 3: Business Type & Current Online Presence -->
                     <div class="grid grid-2" style="gap: 12px;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">City / Operating Area *</label>
-                            <input type="text" name="city" class="re-input" required placeholder="e.g. Mumbai, Indore, Delhi NCR, Dubai" value="<?php echo esc_attr($_POST['city'] ?? ''); ?>">
-                        </div>
                         <div>
                             <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Business Type *</label>
                             <select name="business_type" class="re-input" style="background: #0f172a; color: #fff;">
-                                <option value="Real Estate Agent" <?php echo (($_POST['business_type'] ?? '') === 'Real Estate Agent') ? 'selected' : ''; ?>>Real Estate Agent</option>
-                                <option value="Property Dealer" <?php echo (($_POST['business_type'] ?? '') === 'Property Dealer') ? 'selected' : ''; ?>>Property Dealer</option>
-                                <option value="Real Estate Broker" <?php echo (($_POST['business_type'] ?? '') === 'Real Estate Broker') ? 'selected' : ''; ?>>Real Estate Broker</option>
+                                <option value="Real Estate Developer" <?php echo (($_POST['business_type'] ?? '') === 'Real Estate Developer') ? 'selected' : ''; ?>>Real Estate Developer</option>
                                 <option value="Builder" <?php echo (($_POST['business_type'] ?? '') === 'Builder') ? 'selected' : ''; ?>>Builder</option>
-                                <option value="Developer" <?php echo (($_POST['business_type'] ?? '') === 'Developer') ? 'selected' : ''; ?>>Developer</option>
-                                <option value="Property Consultant" <?php echo (($_POST['business_type'] ?? '') === 'Property Consultant') ? 'selected' : ''; ?>>Property Consultant</option>
-                                <option value="Other" <?php echo (($_POST['business_type'] ?? '') === 'Other') ? 'selected' : ''; ?>>Other</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Row 4: Current Website Status & What You Need -->
-                    <div class="grid grid-2" style="gap: 12px;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Do You Currently Have a Website?</label>
-                            <select name="current_website" class="re-input" style="background: #0f172a; color: #fff;">
-                                <option value="No Website" <?php echo (($_POST['current_website'] ?? '') === 'No Website') ? 'selected' : ''; ?>>No Website</option>
-                                <option value="Old / Outdated Website" <?php echo (($_POST['current_website'] ?? '') === 'Old / Outdated Website') ? 'selected' : ''; ?>>Old / Outdated Website</option>
-                                <option value="Only Social Media" <?php echo (($_POST['current_website'] ?? '') === 'Only Social Media') ? 'selected' : ''; ?>>Only Social Media</option>
-                                <option value="Existing Website — Need Upgrade" <?php echo (($_POST['current_website'] ?? '') === 'Existing Website — Need Upgrade') ? 'selected' : ''; ?>>Existing Website — Need Upgrade</option>
+                                <option value="Property Dealer" <?php echo (($_POST['business_type'] ?? '') === 'Property Dealer') ? 'selected' : ''; ?>>Property Dealer</option>
+                                <option value="Realtor / Broker" <?php echo (($_POST['business_type'] ?? '') === 'Realtor / Broker') ? 'selected' : ''; ?>>Realtor / Broker</option>
+                                <option value="Real Estate Consultant" <?php echo (($_POST['business_type'] ?? '') === 'Real Estate Consultant') ? 'selected' : ''; ?>>Real Estate Consultant</option>
+                                <option value="Property Business" <?php echo (($_POST['business_type'] ?? '') === 'Property Business') ? 'selected' : ''; ?>>Property Business</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">What Do You Need?</label>
-                            <select name="service_needed" class="re-input" style="background: #0f172a; color: #fff;">
-                                <option value="Property Listing Website" <?php echo (($_POST['service_needed'] ?? '') === 'Property Listing Website') ? 'selected' : ''; ?>>Property Listing Website</option>
-                                <option value="New Real Estate Website" <?php echo (($_POST['service_needed'] ?? '') === 'New Real Estate Website') ? 'selected' : ''; ?>>New Real Estate Website</option>
-                                <option value="Website Redesign" <?php echo (($_POST['service_needed'] ?? '') === 'Website Redesign') ? 'selected' : ''; ?>>Website Redesign</option>
-                                <option value="Property Lead Generation" <?php echo (($_POST['service_needed'] ?? '') === 'Property Lead Generation') ? 'selected' : ''; ?>>Property Lead Generation</option>
-                                <option value="Other" <?php echo (($_POST['service_needed'] ?? '') === 'Other') ? 'selected' : ''; ?>>Other</option>
+                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px;">Current Online Presence *</label>
+                            <select name="current_presence" class="re-input" style="background: #0f172a; color: #fff;">
+                                <option value="No Website" <?php echo (($_POST['current_presence'] ?? '') === 'No Website') ? 'selected' : ''; ?>>No Website</option>
+                                <option value="Old/Outdated Website" <?php echo (($_POST['current_presence'] ?? '') === 'Old/Outdated Website') ? 'selected' : ''; ?>>Old/Outdated Website</option>
+                                <option value="Only WhatsApp" <?php echo (($_POST['current_presence'] ?? '') === 'Only WhatsApp') ? 'selected' : ''; ?>>Only WhatsApp</option>
+                                <option value="Social Media Only" <?php echo (($_POST['current_presence'] ?? '') === 'Social Media Only') ? 'selected' : ''; ?>>Social Media Only</option>
+                                <option value="Have a Website But Want a Better One" <?php echo (($_POST['current_presence'] ?? '') === 'Have a Website But Want a Better One') ? 'selected' : ''; ?>>Have a Website But Want a Better One</option>
                             </select>
                         </div>
                     </div>
 
                     <button type="submit" class="btn-re-cta" style="width: 100%; padding: 1.15rem; font-size: 1.1rem; margin-top: 6px;">
-                        GET MY REAL ESTATE WEBSITE PLAN →
+                        CLAIM MY FREE MONTH →
                     </button>
 
                     <div style="text-align: center; font-size: 0.8rem; color: #94a3b8;">
-                        🔒 Your details are kept private. No spam.
+                        🔒 No obligation. We'll contact you to understand your business.
                     </div>
                 </form>
             </div>
@@ -894,23 +933,26 @@ require_once __DIR__ . '/includes/header.php';
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 11. FINAL CTA -->
+    <!-- 9. FINAL CTA -->
     <!-- ========================================================================= -->
     <section class="re-section" style="text-align: center; padding-top: 1rem; padding-bottom: 3.5rem;">
-        <div class="container" style="max-width: 680px;">
-            <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin-bottom: 0.5rem;">
-                Ready to Put Your Properties Online?
+        <div class="container" style="max-width: 720px;">
+            <h2 style="font-size: clamp(1.6rem, 3.8vw, 2.3rem); margin-bottom: 0.5rem;">
+                Don't Make Buyers Chase You for Property Details.
             </h2>
-            <p style="font-size: 1rem; color: var(--color-text-secondary-dark); margin-bottom: 1.5rem;">
-                Give buyers a professional place to discover your properties and contact you.
+            <p style="font-size: 1.05rem; color: var(--color-text-secondary-dark); margin-bottom: 1.25rem;">
+                Give them one professional place to explore, trust and enquire.
             </p>
+            
+            <div style="background: rgba(168, 85, 247, 0.1); border: 1px dashed rgba(168, 85, 247, 0.35); border-radius: var(--radius-sm); padding: 10px 16px; margin: 0 auto 1.5rem auto; max-width: 580px;">
+                <div style="font-size: 0.95rem; font-weight: 800; color: #fff;">Get Your Real Estate Website + 1 MONTH FREE SOCIAL MEDIA MANAGEMENT</div>
+                <div style="font-size: 0.8rem; color: #cbd5e1;"><span style="text-decoration: line-through;">₹15,000 value</span> → <strong style="color: #38bdf8;">₹0 first month</strong></div>
+            </div>
+
             <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
                 <a href="#lead-form" class="btn-re-cta">
-                    GET MY REAL ESTATE WEBSITE →
+                    CLAIM MY FREE MONTH →
                 </a>
-                <span style="font-size: 0.8rem; color: #fca5a5;">
-                    🔥 Limited campaign availability
-                </span>
             </div>
         </div>
     </section>
@@ -920,7 +962,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Mobile Sticky Bottom CTA Bar -->
 <div class="re-mobile-sticky">
     <a href="#lead-form" class="btn-re-cta" style="width: 100%; padding: 11px; font-size: 0.95rem;">
-        🔥 GET MY REAL ESTATE WEBSITE
+        🔥 CLAIM 1-MONTH FREE OFFER
     </a>
 </div>
 

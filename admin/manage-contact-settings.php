@@ -131,19 +131,19 @@ require_once __DIR__ . '/admin_header.php';
                 </div>
                 <div class="form-group">
                     <label for="c_email">Direct Email Address</label>
-                    <input type="email" name="contact_email" id="c_email" class="form-control" value="<?php echo esc_attr(get_setting('contact_email', 'hello@webfalx.com')); ?>" required>
+                    <input type="email" name="contact_email" id="c_email" class="form-control" value="<?php echo esc_attr(get_setting('contact_email', 'business@webfalx.com')); ?>" required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="c_addr">Physical Office Address</label>
-                <input type="text" name="contact_address" id="c_addr" class="form-control" value="<?php echo esc_attr(get_setting('contact_address', 'Pasadena, California, USA')); ?>" required>
+                <label for="c_addr">Physical Office Address (Optional)</label>
+                <input type="text" name="contact_address" id="c_addr" class="form-control" value="<?php echo esc_attr(get_setting('contact_address', '')); ?>">
             </div>
 
             <div class="grid grid-2" style="gap: 10px;">
                 <div class="form-group">
                     <label for="c_wa_num">WhatsApp Action Number</label>
-                    <input type="text" name="whatsapp_number" id="c_wa_num" class="form-control" value="<?php echo esc_attr(get_setting('whatsapp_number', '16266273414')); ?>" required>
+                    <input type="text" name="whatsapp_number" id="c_wa_num" class="form-control" value="<?php echo esc_attr(get_setting('whatsapp_number', '916266273414')); ?>" required>
                 </div>
                 <div class="form-group">
                     <label for="c_wa_msg">WhatsApp Pre-filled Message</label>
@@ -205,13 +205,13 @@ require_once __DIR__ . '/admin_header.php';
                 </div>
                 <div class="form-group">
                     <label for="sm_email">Sender Outbound Email</label>
-                    <input type="email" name="sender_email" id="sm_email" class="form-control" value="<?php echo esc_attr(get_setting('sender_email')); ?>" placeholder="noreply@webfalx.com">
+                    <input type="email" name="sender_email" id="sm_email" class="form-control" value="<?php echo esc_attr(get_setting('sender_email')); ?>" placeholder="business@webfalx.com">
                 </div>
             </div>
 
             <div class="form-group">
                 <label for="sm_notify">Admin Notification Recipient Email</label>
-                <input type="email" name="notification_email" id="sm_notify" class="form-control" value="<?php echo esc_attr(get_setting('notification_email')); ?>" placeholder="admin@webfalx.com">
+                <input type="email" name="notification_email" id="sm_notify" class="form-control" value="<?php echo esc_attr(get_setting('notification_email')); ?>" placeholder="business@webfalx.com">
             </div>
 
             <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Save Credentials</button>

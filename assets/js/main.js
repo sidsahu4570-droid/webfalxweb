@@ -54,38 +54,64 @@ function initMobileNav() {
     
     if (!toggleBtn || !navMenu) return;
 
+    const dropdowns = navMenu.querySelectorAll('.nav-item-dropdown');
+
+    const resetBurgerIcon = () => {
+        const spans = toggleBtn.querySelectorAll('span');
+        spans[0].style.transform = 'none';
+        spans[1].style.opacity = '1';
+        spans[2].style.transform = 'none';
+    };
+
+    const closeMenu = () => {
+        navMenu.classList.remove('active');
+        document.body.classList.remove('mobile-menu-active');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        dropdowns.forEach(dd => dd.classList.remove('mobile-open'));
+        resetBurgerIcon();
+    };
+
     toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        navMenu.classList.toggle('active');
-        toggleBtn.setAttribute('aria-expanded', String(navMenu.classList.contains('active')));
-        
-        const spans = toggleBtn.querySelectorAll('span');
-        if (navMenu.classList.contains('active')) {
+        const isOpen = navMenu.classList.contains('active');
+        if (isOpen) {
+            closeMenu();
+        } else {
+            navMenu.classList.add('active');
+            document.body.classList.add('mobile-menu-active');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            const spans = toggleBtn.querySelectorAll('span');
             spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
             spans[1].style.opacity = '0';
             spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
-        } else {
-            spans[0].style.transform = 'none';
-            spans[1].style.opacity = '1';
-            spans[2].style.transform = 'none';
         }
     });
 
     document.addEventListener('click', (e) => {
-        if (navMenu.classList.contains('active') && !navMenu.contains(e.target) && e.target !== toggleBtn) {
-            navMenu.classList.remove('active');
-            toggleBtn.setAttribute('aria-expanded', 'false');
-            const spans = toggleBtn.querySelectorAll('span');
-            spans[0].style.transform = 'none';
-            spans[1].style.opacity = '1';
-            spans[2].style.transform = 'none';
+        if (navMenu.classList.contains('active') && !navMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
+            closeMenu();
         }
     });
 
-    navMenu.querySelectorAll('a').forEach((link) => {
+    dropdowns.forEach((dd) => {
+        const trigger = dd.querySelector('.nav-link');
+        if (trigger) {
+            trigger.addEventListener('click', (e) => {
+                if (window.innerWidth <= 1024) {
+                    if (!dd.classList.contains('mobile-open')) {
+                        e.preventDefault();
+                        dd.classList.add('mobile-open');
+                    } else {
+                        dd.classList.remove('mobile-open');
+                    }
+                }
+            });
+        }
+    });
+
+    navMenu.querySelectorAll('a:not(.nav-item-dropdown > .nav-link)').forEach((link) => {
         link.addEventListener('click', () => {
-            navMenu.classList.remove('active');
-            toggleBtn.setAttribute('aria-expanded', 'false');
+            closeMenu();
         });
     });
 }
@@ -159,17 +185,21 @@ function initTypingAnimation() {
     try {
         words = JSON.parse(typingSpan.getAttribute('data-words') || '[]');
     } catch(e) {
-        words = ["Local Businesses", "Startups", "Doctors & Clinics", "E-commerce Brands", "Manufacturers", "Corporate Companies"];
+        words = ["Real Estate Businesses", "Growing Startups", "Clinics & Healthcare", "E-commerce Brands", "Corporate Enterprises"];
     }
 
     if (words.length === 0) {
-        words = ["Local Businesses", "Startups", "Doctors & Clinics", "E-commerce Brands", "Manufacturers", "Corporate Companies"];
+        words = ["Real Estate Businesses", "Growing Startups", "Clinics & Healthcare", "E-commerce Brands", "Corporate Enterprises"];
     }
 
-    let wordIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
-    let typeSpeed = 100;
+    // Determine initial word from existing content if available
+    const initialText = (typingSpan.textContent || '').trim();
+    let wordIndex = words.findIndex(w => w === initialText);
+    if (wordIndex < 0) wordIndex = 0;
+
+    let charIndex = words[wordIndex].length;
+    let isDeleting = true;
+    let typeSpeed = 2500;
 
     function type() {
         const currentWord = words[wordIndex];
@@ -177,54 +207,61 @@ function initTypingAnimation() {
         if (isDeleting) {
             typingSpan.textContent = currentWord.substring(0, charIndex - 1);
             charIndex--;
-            typeSpeed = 50;
+            typeSpeed = 40;
         } else {
             typingSpan.textContent = currentWord.substring(0, charIndex + 1);
             charIndex++;
-            typeSpeed = 150;
+            typeSpeed = 90;
         }
 
         if (!isDeleting && charIndex === currentWord.length) {
-            typeSpeed = 2000;
+            typeSpeed = 2500;
             isDeleting = true;
-        } else if (isDeleting && charIndex === 0) {
+        } else if (isDeleting && charIndex <= 0) {
             isDeleting = false;
             wordIndex = (wordIndex + 1) % words.length;
-            typeSpeed = 500;
+            typeSpeed = 400;
         }
 
         setTimeout(type, typeSpeed);
     }
 
-    setTimeout(type, 1000);
+    setTimeout(type, typeSpeed);
 }
 
 /**
  * 7. FAQ Accordion Handler
  */
 function initFaqAccordion() {
-    const faqContainer = document.querySelector('.faq-accordion');
-    if (!faqContainer) return;
+    const faqContainers = document.querySelectorAll('.faq-accordion');
+    if (!faqContainers.length) return;
 
-    faqContainer.addEventListener('click', (e) => {
-        const header = e.target.closest('.faq-header');
-        if (!header) return;
+    faqContainers.forEach(faqContainer => {
+        faqContainer.addEventListener('click', (e) => {
+            const header = e.target.closest('.faq-header');
+            if (!header) return;
 
-        const card = header.closest('.faq-card');
-        const body = card.querySelector('.faq-body');
+            const card = header.closest('.faq-card');
+            if (!card) return;
+            const body = card.querySelector('.faq-body');
+            if (!body) return;
 
-        const isActive = card.classList.contains('active');
-        
-        const allCards = faqContainer.querySelectorAll('.faq-card');
-        allCards.forEach(c => {
-            c.classList.remove('active');
-            c.querySelector('.faq-body').style.maxHeight = null;
+            const isActive = card.classList.contains('active');
+            
+            const allCards = faqContainer.querySelectorAll('.faq-card');
+            allCards.forEach(c => {
+                c.classList.remove('active');
+                const b = c.querySelector('.faq-body');
+                if (b) {
+                    b.style.maxHeight = null;
+                }
+            });
+
+            if (!isActive) {
+                card.classList.add('active');
+                body.style.maxHeight = body.scrollHeight + 'px';
+            }
         });
-
-        if (!isActive) {
-            card.classList.add('active');
-            body.style.maxHeight = body.scrollHeight + 'px';
-        }
     });
 }
 

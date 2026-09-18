@@ -89,13 +89,13 @@ require_once __DIR__ . '/admin_header.php';
             </div>
             <div class="form-group">
                 <label for="set_email">Branding Email Address</label>
-                <input type="email" name="contact_email" id="set_email" class="form-control" value="<?php echo esc_attr(get_setting('contact_email', 'hello@webfalx.com')); ?>" required>
+                <input type="email" name="contact_email" id="set_email" class="form-control" value="<?php echo esc_attr(get_setting('contact_email', 'business@webfalx.com')); ?>" required>
             </div>
         </div>
 
         <div class="form-group">
-            <label for="set_addr">Office Postal Coordinates</label>
-            <input type="text" name="contact_address" id="set_addr" class="form-control" value="<?php echo esc_attr(get_setting('contact_address', 'Pasadena, California, USA')); ?>" required>
+            <label for="set_addr">Office Postal Coordinates (Optional)</label>
+            <input type="text" name="contact_address" id="set_addr" class="form-control" value="<?php echo esc_attr(get_setting('contact_address', '')); ?>">
         </div>
 
         <div class="form-group">

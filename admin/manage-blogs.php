@@ -280,7 +280,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $comment = sanitize_input($_POST['comment'] ?? '');
 
             if ($pid > 0 && $parent > 0 && !empty($comment)) {
-                $stmt = $db->prepare("INSERT INTO blog_comments (post_id, parent_id, name, email, comment, status) VALUES (:pid, :parent, 'Admin Desk', 'admin@webfalx.com', :comment, 'approved')");
+                $stmt = $db->prepare("INSERT INTO blog_comments (post_id, parent_id, name, email, comment, status) VALUES (:pid, :parent, 'Admin Desk', 'business@webfalx.com', :comment, 'approved')");
                 $stmt->execute(['pid' => $pid, 'parent' => $parent, 'comment' => $comment]);
                 flash_message('cms_flash', 'Admin reply posted.', 'success');
             }

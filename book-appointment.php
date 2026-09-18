@@ -15,7 +15,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $name = sanitize_input($_POST['name'] ?? '');
         $email = sanitize_input($_POST['email'] ?? '');
-        $phone = sanitize_input($_POST['phone'] ?? '');
+        $country_code = sanitize_input($_POST['country_code'] ?? '+91');
+        $raw_phone = sanitize_input($_POST['phone'] ?? '');
+        
+        $clean_code = '+' . preg_replace('/[^0-9]/', '', $country_code);
+        if ($clean_code === '+') { $clean_code = '+91'; }
+        $phone_digits = preg_replace('/[^0-9]/', '', $raw_phone);
+        if (!empty($raw_phone)) {
+            $phone = (strpos($raw_phone, '+') === 0) ? '+' . $phone_digits : $clean_code . ' ' . $phone_digits;
+        } else {
+            $phone = '';
+        }
+
         $company = sanitize_input($_POST['company'] ?? '');
         $service = sanitize_input($_POST['service'] ?? 'General Consultation');
         
@@ -95,18 +106,20 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="grid grid-2" style="gap: 10px;">
                     <div class="form-group">
                         <label for="bk_name">Full Name *</label>
-                        <input type="text" name="name" id="bk_name" class="form-control" required placeholder="John Doe">
+                        <input type="text" name="name" id="bk_name" class="form-control" required placeholder="Siddharth Sahu">
                     </div>
                     <div class="form-group">
                         <label for="bk_email">Email address *</label>
-                        <input type="email" name="email" id="bk_email" class="form-control" required placeholder="john@company.com">
+                        <input type="email" name="email" id="bk_email" class="form-control" required placeholder="siddharth@company.com">
                     </div>
                 </div>
 
                 <div class="grid grid-2" style="gap: 10px;">
                     <div class="form-group">
                         <label for="bk_phone">Phone Number</label>
-                        <input type="text" name="phone" id="bk_phone" class="form-control" placeholder="6265551212">
+                        <div class="phone-input-group" data-code-name="country_code" data-default-code="+91">
+                            <input type="tel" name="phone" id="bk_phone" class="form-control phone-number-input" placeholder="6266273414">
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="bk_comp">Company Name</label>

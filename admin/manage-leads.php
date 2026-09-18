@@ -231,49 +231,189 @@ require_once __DIR__ . '/admin_header.php';
 </div>
 
 <!-- 3. Leads Database Log Table -->
-<div class="glass-card" style="padding: 1rem;">
-    <h4 style="margin-bottom: 1rem; color: var(--color-accent);">Inbound Lead Pipeline</h4>
+<style>
+    .lead-input {
+        background: #0f172a !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        padding: 0.45rem 0.75rem !important;
+        font-size: 0.82rem !important;
+        border-radius: 6px !important;
+        width: 100% !important;
+        outline: none !important;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+    }
+    .lead-input::placeholder {
+        color: #94a3b8 !important;
+        opacity: 1 !important;
+    }
+    .lead-input:focus {
+        border-color: #06b6d4 !important;
+        box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25) !important;
+        background: #1e293b !important;
+    }
+    select.lead-input {
+        cursor: pointer;
+    }
+    select.lead-input option {
+        background-color: #0f172a;
+        color: #ffffff;
+    }
+    input[type="date"].lead-input::-webkit-calendar-picker-indicator {
+        filter: invert(1) !important;
+        cursor: pointer !important;
+        opacity: 0.8;
+    }
+    input[type="date"].lead-input::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+    
+    /* Sleek buttons styling */
+    .btn-save-lead {
+        background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        padding: 0.5rem 1rem !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3) !important;
+        text-align: center;
+        flex: 1;
+    }
+    .btn-save-lead:hover {
+        opacity: 0.92 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4) !important;
+    }
+    
+    .btn-delete-lead {
+        background: rgba(239, 68, 68, 0.12) !important;
+        color: #f87171 !important;
+        border: 1px solid rgba(239, 68, 68, 0.35) !important;
+        padding: 0.5rem 0.85rem !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-delete-lead:hover {
+        background: rgba(239, 68, 68, 0.25) !important;
+        border-color: #ef4444 !important;
+        color: #ffffff !important;
+    }
+
+    /* Table & Status Badges */
+    .lead-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    .lead-table th {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lead-table td {
+        vertical-align: top;
+        padding: 1.1rem;
+        background: rgba(15, 23, 42, 0.4);
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .lead-table tr td:first-child {
+        border-left: 1px solid rgba(255, 255, 255, 0.05);
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+    }
+    .lead-table tr td:last-child {
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+    .lead-table tr:hover td {
+        background: rgba(15, 23, 42, 0.65);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-new, .status-badge.status-new { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .status-contacted, .status-badge.status-contacted { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .status-indiscussion, .status-badge.status-indiscussion { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .status-quotationsent, .status-badge.status-quotationsent { background: rgba(6, 182, 212, 0.18); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .status-won, .status-badge.status-won { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .status-lost, .status-badge.status-lost { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .status-spam, .status-badge.status-spam { background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.4); }
+</style>
+
+<div class="glass-card" style="padding: 1.25rem;">
+    <h4 style="margin-bottom: 1.25rem; color: var(--color-accent); font-size: 1.2rem;">Inbound Lead Pipeline</h4>
     
     <div class="table-responsive" style="margin-top: 0;">
-        <table class="admin-table">
+        <table class="admin-table lead-table">
             <thead>
                 <tr>
-                    <th>Lead ID / Date</th>
-                    <th>Client Details</th>
-                    <th>Request Details</th>
-                    <th>Task Coordinates</th>
-                    <th>Actions</th>
+                    <th style="width: 15%;">Lead ID / Date</th>
+                    <th style="width: 22%;">Client Contact</th>
+                    <th style="width: 33%;">Request Scope</th>
+                    <th style="width: 30%;">Lead Status & Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($leads)): ?>
                     <tr>
-                        <td colspan="5" style="text-align: center; color: var(--color-text-muted-dark); padding: var(--spacing-md) 0;">No leads found matching your search parameters.</td>
+                        <td colspan="4" style="text-align: center; color: var(--color-text-muted-dark); padding: var(--spacing-md) 0;">No leads found matching your search parameters.</td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($leads as $item): ?>
                         <tr>
-                            <!-- Column 1 -->
-                            <td style="font-size: 0.8rem;">
-                                <strong style="color: #ffffff;"><?php echo esc($item['lead_id']); ?></strong><br>
-                                <span style="color: var(--color-text-muted-dark);"><?php echo date('M d, Y', strtotime($item['created_at'])); ?></span><br>
+                            <!-- Column 1: ID & Date -->
+                            <td style="font-size: 0.85rem;">
+                                <strong style="color: #ffffff; font-size: 0.9rem; font-family: monospace; display: block; margin-bottom: 4px;"><?php echo esc($item['lead_id']); ?></strong>
+                                <span style="color: var(--color-text-muted-dark); font-size: 0.78rem; display: block; margin-bottom: 6px;"><?php echo date('M d, Y', strtotime($item['created_at'])); ?></span>
                                 <span class="status-badge <?php echo 'status-' . strtolower(str_replace(' ', '', $item['status'])); ?>"><?php echo esc($item['status']); ?></span>
                             </td>
 
-                            <!-- Column 2 -->
+                            <!-- Column 2: Client Info -->
                             <td>
-                                <strong style="color: #ffffff;"><?php echo esc($item['full_name']); ?></strong>
-                                <div style="font-size: 0.8rem; color: var(--color-text-secondary-dark);"><?php echo esc($item['email']); ?></div>
-                                <div style="font-size: 0.8rem; color: var(--color-text-secondary-dark);">Tel: <?php echo esc($item['phone']); ?></div>
+                                <strong style="color: #ffffff; font-size: 0.95rem; display: block; margin-bottom: 2px;"><?php echo esc($item['full_name']); ?></strong>
+                                <div style="font-size: 0.82rem; color: var(--color-accent); margin-bottom: 2px;">
+                                    <a href="mailto:<?php echo esc_attr($item['email']); ?>" style="color: var(--color-accent); text-decoration: none;"><?php echo esc($item['email']); ?></a>
+                                </div>
+                                <?php
+                                    $clean_lead_wa = preg_replace('/[^0-9]/', '', $item['phone']);
+                                ?>
+                                <div style="font-size: 0.8rem; color: var(--color-text-secondary-dark); margin-bottom: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    <span>Tel: <strong style="color: #ffffff;"><?php echo esc($item['phone']); ?></strong></span>
+                                    <?php if (!empty($clean_lead_wa)): ?>
+                                        <a href="https://wa.me/<?php echo $clean_lead_wa; ?>" target="_blank" title="Chat on WhatsApp" style="color: #10b981; font-weight: 700; text-decoration: none; font-size: 0.72rem; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;">💬 WhatsApp</a>
+                                    <?php endif; ?>
+                                </div>
                                 <?php if (!empty($item['company_name'])): ?>
-                                    <div style="font-size: 0.75rem; color: var(--color-accent); font-weight: 600;">Co: <?php echo esc($item['company_name']); ?></div>
+                                    <div style="font-size: 0.78rem; color: #a78bfa; font-weight: 600; margin-top: 4px;">Company: <?php echo esc($item['company_name']); ?></div>
                                 <?php endif; ?>
                             </td>
 
-                            <!-- Column 3 -->
-                            <td style="font-size: 0.82rem; max-width: 250px;">
+                            <!-- Column 3: Request Scope -->
+                            <td style="font-size: 0.85rem;">
                                 <?php
-                                    // Resolve lead_type value to a human-readable label + color
                                     $raw_type = strtolower(trim($item['lead_type'] ?? 'inquiry'));
                                     if ($raw_type === 'quote') {
                                         $type_label = 'Request Estimate';
@@ -289,58 +429,73 @@ require_once __DIR__ . '/admin_header.php';
                                         $type_icon  = '💬';
                                     }
                                 ?>
-                                <span style="display: inline-block; background: <?php echo $type_bg; ?>; border: 1px solid <?php echo $type_border; ?>; color: <?php echo $type_color; ?>; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px;">
+                                <span style="display: inline-block; background: <?php echo $type_bg; ?>; border: 1px solid <?php echo $type_border; ?>; color: <?php echo $type_color; ?>; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: 8px;">
                                     <?php echo $type_icon; ?> <?php echo $type_label; ?>
                                 </span>
-                                <div style="font-weight: 600; color: #ffffff;">Service: <?php echo esc($item['service_interested'] ?: 'General Inquiry'); ?></div>
-                                <div style="font-size: 0.75rem; color: var(--color-text-muted-dark);">Budget: <?php echo esc($item['budget'] ?: 'Not specified'); ?> | Deadline: <?php echo esc($item['deadline'] ?: 'N/A'); ?></div>
-                                <p style="margin-top: 4px; line-height: 1.3; color: var(--color-text-secondary-dark);"><?php echo esc($item['message']); ?></p>
+                                <div style="font-weight: 600; color: #ffffff; margin-bottom: 4px;">Service: <?php echo esc($item['service_interested'] ?: 'General Inquiry'); ?></div>
+                                <div style="font-size: 0.78rem; color: var(--color-text-muted-dark); margin-bottom: 6px;">
+                                    Budget: <span style="color: #ffffff;"><?php echo esc($item['budget'] ?: 'Not specified'); ?></span> | Deadline: <span style="color: #ffffff;"><?php echo esc($item['deadline'] ?: 'N/A'); ?></span>
+                                </div>
+                                <p style="font-size: 0.82rem; line-height: 1.45; color: var(--color-text-secondary-dark); background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05);"><?php echo nl2br(esc($item['message'])); ?></p>
                                 
                                 <?php if (!empty($item['file_path'])): ?>
                                     <div style="margin-top: 8px;">
-                                        <a href="<?php echo BASE_URL . $item['file_path']; ?>" target="_blank" style="color: var(--color-accent); font-weight: 700; font-size: 0.75rem;">Download Attachment</a>
+                                        <a href="<?php echo BASE_URL . $item['file_path']; ?>" target="_blank" style="color: var(--color-accent); font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">📎 Download Attachment</a>
                                     </div>
                                 <?php endif; ?>
                             </td>
 
-                            <!-- Column 4 -->
+                            <!-- Column 4: Form & Actions -->
                             <td>
-                                <!-- Quick update form inline -->
-                                <form action="" method="POST" style="display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem;">
+                                <form action="" method="POST" style="display: flex; flex-direction: column; gap: 8px;">
                                     <input type="hidden" name="csrf_token" value="<?php echo esc_attr(get_csrf_token()); ?>">
                                     <input type="hidden" name="action_type" value="update_lead">
                                     <input type="hidden" name="id" value="<?php echo $item['id']; ?>">
                                     
-                                    <div style="display: flex; gap: 4px;">
-                                        <select name="status" class="form-control" style="padding: 2px 4px; min-height: auto; font-size: 0.75rem; background: var(--color-bg-dark);">
-                                            <option value="New" <?php echo $item['status'] == 'New' ? 'selected' : ''; ?>>New</option>
-                                            <option value="Contacted" <?php echo $item['status'] == 'Contacted' ? 'selected' : ''; ?>>Contacted</option>
-                                            <option value="In Discussion" <?php echo $item['status'] == 'In Discussion' ? 'selected' : ''; ?>>Discussion</option>
-                                            <option value="Quotation Sent" <?php echo $item['status'] == 'Quotation Sent' ? 'selected' : ''; ?>>Quote Sent</option>
-                                            <option value="Won" <?php echo $item['status'] == 'Won' ? 'selected' : ''; ?>>Won</option>
-                                            <option value="Lost" <?php echo $item['status'] == 'Lost' ? 'selected' : ''; ?>>Lost</option>
-                                            <option value="Spam" <?php echo $item['status'] == 'Spam' ? 'selected' : ''; ?>>Spam</option>
-                                        </select>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                                        <div>
+                                            <label style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 3px; font-weight: 600;">Status</label>
+                                            <select name="status" class="lead-input">
+                                                <option value="New" <?php echo $item['status'] == 'New' ? 'selected' : ''; ?>>New</option>
+                                                <option value="Contacted" <?php echo $item['status'] == 'Contacted' ? 'selected' : ''; ?>>Contacted</option>
+                                                <option value="In Discussion" <?php echo $item['status'] == 'In Discussion' ? 'selected' : ''; ?>>Discussion</option>
+                                                <option value="Quotation Sent" <?php echo $item['status'] == 'Quotation Sent' ? 'selected' : ''; ?>>Quote Sent</option>
+                                                <option value="Won" <?php echo $item['status'] == 'Won' ? 'selected' : ''; ?>>Won</option>
+                                                <option value="Lost" <?php echo $item['status'] == 'Lost' ? 'selected' : ''; ?>>Lost</option>
+                                                <option value="Spam" <?php echo $item['status'] == 'Spam' ? 'selected' : ''; ?>>Spam</option>
+                                            </select>
+                                        </div>
 
-                                        <select name="priority" class="form-control" style="padding: 2px 4px; min-height: auto; font-size: 0.75rem; background: var(--color-bg-dark);">
-                                            <option value="Low" <?php echo $item['priority'] == 'Low' ? 'selected' : ''; ?>>Low</option>
-                                            <option value="Medium" <?php echo $item['priority'] == 'Medium' ? 'selected' : ''; ?>>Medium</option>
-                                            <option value="High" <?php echo $item['priority'] == 'High' ? 'selected' : ''; ?>>High</option>
-                                        </select>
+                                        <div>
+                                            <label style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 3px; font-weight: 600;">Priority</label>
+                                            <select name="priority" class="lead-input">
+                                                <option value="Low" <?php echo $item['priority'] == 'Low' ? 'selected' : ''; ?>>Low</option>
+                                                <option value="Medium" <?php echo $item['priority'] == 'Medium' ? 'selected' : ''; ?>>Medium</option>
+                                                <option value="High" <?php echo $item['priority'] == 'High' ? 'selected' : ''; ?>>High</option>
+                                            </select>
+                                        </div>
                                     </div>
                                     
-                                    <input type="text" name="assigned_staff" class="form-control" placeholder="Assign staff" value="<?php echo esc_attr($item['assigned_staff']); ?>" style="padding: 2px 4px; min-height: auto; font-size: 0.75rem;">
-                                    <input type="date" name="followup_date" class="form-control" value="<?php echo esc_attr($item['followup_date']); ?>" style="padding: 2px 4px; min-height: auto; font-size: 0.75rem;">
-                                    
-                                    <textarea name="notes" placeholder="Internal notes" rows="1" style="padding: 2px 4px; font-size: 0.75rem; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); resize: vertical;"><?php echo esc($item['notes']); ?></textarea>
-                                    
-                                    <button type="submit" class="btn btn-secondary" style="padding: 2px 6px; font-size: 0.7rem; border-radius: var(--radius-sm); min-height: auto; margin-top: 2px;">Update Lead</button>
-                                </form>
-                            </td>
+                                    <div>
+                                        <label style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 3px; font-weight: 600;">Assign Staff</label>
+                                        <input type="text" name="assigned_staff" class="lead-input" placeholder="Assign staff..." value="<?php echo esc_attr($item['assigned_staff']); ?>">
+                                    </div>
 
-                            <!-- Column 5 -->
-                            <td>
-                                <a href="?action=delete&id=<?php echo $item['id']; ?>" class="action-link action-delete" onclick="return confirm('Are you sure you want to delete this lead?');">Delete</a>
+                                    <div>
+                                        <label style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 3px; font-weight: 600;">Follow-up Date</label>
+                                        <input type="date" name="followup_date" class="lead-input" value="<?php echo esc_attr($item['followup_date']); ?>">
+                                    </div>
+                                    
+                                    <div>
+                                        <label style="font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 3px; font-weight: 600;">Internal Notes</label>
+                                        <textarea name="notes" class="lead-input" placeholder="Enter notes..." rows="2" style="resize: vertical;"><?php echo esc($item['notes']); ?></textarea>
+                                    </div>
+                                    
+                                    <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
+                                        <button type="submit" class="btn-save-lead">Save Changes</button>
+                                        <a href="?action=delete&id=<?php echo $item['id']; ?>" class="btn-delete-lead" onclick="return confirm('Are you sure you want to delete this lead?');">Delete</a>
+                                    </div>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

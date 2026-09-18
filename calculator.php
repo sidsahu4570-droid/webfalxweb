@@ -24,7 +24,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_type']) && $_P
         
         $name = sanitize_input($_POST['name'] ?? '');
         $email = sanitize_input($_POST['email'] ?? '');
-        $phone = sanitize_input($_POST['phone'] ?? '');
+        $country_code = sanitize_input($_POST['country_code'] ?? '+91');
+        $raw_phone = sanitize_input($_POST['phone'] ?? '');
+        
+        $clean_code = '+' . preg_replace('/[^0-9]/', '', $country_code);
+        if ($clean_code === '+') { $clean_code = '+91'; }
+        $phone_digits = preg_replace('/[^0-9]/', '', $raw_phone);
+        if (!empty($raw_phone)) {
+            $phone = (strpos($raw_phone, '+') === 0) ? '+' . $phone_digits : $clean_code . ' ' . $phone_digits;
+        } else {
+            $phone = '';
+        }
         $company = sanitize_input($_POST['company'] ?? '');
         
         $project_type = sanitize_input($_POST['project_type'] ?? 'Shopify Store');
@@ -145,7 +155,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div style="display: flex; justify-content: space-between; align-items: start; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px; margin-bottom: 20px;">
                     <div>
                         <h3 class="gradient-text" style="font-size: 1.5rem; margin: 0;"><?php echo esc(APP_NAME); ?>.</h3>
-                        <small style="color: var(--color-text-muted-dark);">Pasadena, CA, USA &bull; 6266273414</small>
+                        <small style="color: var(--color-text-muted-dark);"><?php echo esc(APP_PHONE); ?></small>
                     </div>
                     <div style="text-align: right;">
                         <h4 style="color: #fff; margin: 0;">ESTIMATE</h4>
@@ -266,17 +276,19 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="grid grid-2" style="gap: 8px;">
                             <div class="form-group">
                                 <label for="c_name">Full Name *</label>
-                                <input type="text" name="name" id="c_name" class="form-control" required placeholder="John Doe" style="padding: 6px 12px; min-height: auto; font-size: 0.85rem;">
+                                <input type="text" name="name" id="c_name" class="form-control" required placeholder="Siddharth Sahu" style="padding: 6px 12px; min-height: auto; font-size: 0.85rem;">
                             </div>
                             <div class="form-group">
                                 <label for="c_email">Email address *</label>
-                                <input type="email" name="email" id="c_email" class="form-control" required placeholder="john@company.com" style="padding: 6px 12px; min-height: auto; font-size: 0.85rem;">
+                                <input type="email" name="email" id="c_email" class="form-control" required placeholder="siddharth@company.com" style="padding: 6px 12px; min-height: auto; font-size: 0.85rem;">
                             </div>
                         </div>
                         <div class="grid grid-2" style="gap: 8px;">
                             <div class="form-group">
                                 <label for="c_phone">Phone Number</label>
-                                <input type="text" name="phone" id="c_phone" class="form-control" placeholder="6265551212" style="padding: 6px 12px; min-height: auto; font-size: 0.85rem;">
+                                <div class="phone-input-group" data-code-name="country_code" data-default-code="+91">
+                                    <input type="tel" name="phone" id="c_phone" class="form-control phone-number-input" placeholder="6266273414" style="padding: 6px 12px; min-height: auto; font-size: 0.85rem;">
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="c_comp">Company</label>
