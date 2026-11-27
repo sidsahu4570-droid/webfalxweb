@@ -22,6 +22,9 @@ ServerSignature Off
     RewriteRule ^realestateoffer/?$ realestateoffer.php [QSA,L]
     RewriteRule ^offer/?$ realestateoffer.php [QSA,L]
 
+    # Public User Data Deletion Instructions page
+    RewriteRule ^data-deletion/?$ data-deletion.php [QSA,L]
+
     # Pass all query string parameters through unchanged
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d

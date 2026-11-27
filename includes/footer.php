@@ -55,6 +55,7 @@ require_once __DIR__ . '/functions.php';
                         <li><a href="<?php echo BASE_URL; ?>about.php">About Us</a></li>
                         <li><a href="<?php echo BASE_URL; ?>blog.php">Blog &amp; Insights</a></li>
                         <li><a href="<?php echo BASE_URL; ?>contact.php">Contact &amp; Quotes</a></li>
+                        <li><a href="<?php echo BASE_URL; ?>data-deletion">Data Deletion</a></li>
                     </ul>
                 </div>
 

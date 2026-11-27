@@ -20,7 +20,8 @@ $static_pages = [
     'blog.php',
     'contact.php',
     'calculator.php',
-    'book-appointment.php'
+    'book-appointment.php',
+    'data-deletion'
 ];
 
 foreach ($static_pages as $page) {
